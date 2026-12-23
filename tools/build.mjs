@@ -30,8 +30,9 @@ if (process.argv.includes('--site')) {
     'art/cover.png','art/mail.svg','src/audio.js','src/game.css','src/game.js','src/flight.js',
     'src/islands.js','src/lettering.js','src/pixel.js','src/sprites.js','src/world.js',
     'tests/audio.test.cjs','tests/flight.test.cjs','tests/browser.py','tools/build.mjs'];
+  const sourceFiles = files.filter(path => path !== '.gitattributes' && path !== '.gitignore' && path !== '.nojekyll');
   execFileSync('git', ['archive', '--format=zip', '--prefix=dusk-post/', '-o',
-    join(folder, 'Dusk-Post-source.zip'), 'HEAD','--', ...files], {cwd:root});
+    join(folder, 'Dusk-Post-source.zip'), 'HEAD','--', ...sourceFiles], {cwd:root});
   const site = game.replace('href="./LICENSE" target="_blank" rel="noopener">开源许可 · MIT',
     'href="./Dusk-Post-source.zip" download>下载开源代码 · MIT');
   writeFileSync(join(folder,'index.html'),site+'\n');
