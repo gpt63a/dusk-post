@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#514169">
+  <meta name="description" content="驾驶小兔的红色邮机，穿越五片天空，收集随风飘散的信。按住上升，松开下降。">
+  <title>晚风邮差 · Dusk Post</title>
+  <link rel="icon" type="image/svg+xml" href="art/mail.svg">
+  <link rel="stylesheet" href="src/game.css">
+</head>
+<body>
+  <main id="game" data-scene="title" aria-label="晚风邮差">
+    <canvas id="sky" width="640" height="360" aria-hidden="true"></canvas>
+    <div id="intro">
+      <h1><span class="sr">晚风邮差 · Dusk Post</span><canvas id="logo" aria-hidden="true"></canvas><canvas id="wordmark" aria-hidden="true"></canvas></h1>
+      <div id="launch">
+        <button class="chunk amber" id="start" aria-label="开始飞行"><canvas data-icon="play"></canvas><canvas id="start-type"></canvas></button>
+        <p id="hint"><i class="hand" aria-hidden="true"></i><span>按住上升</span><b>·</b><span>松开下降</span></p>
+      </div>
+    </div>
+    <div id="flight-info" hidden>
+      <div class="counter plaque"><canvas data-icon="mail"></canvas><strong id="count">0</strong><span id="total"></span></div>
+      <div id="route-status">
+        <strong id="route-label"></strong>
+        <div id="track" role="progressbar" aria-label="飞行进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
+      </div>
+      <div id="combo" hidden></div>
+      <div id="fly-note" class="notice" hidden></div>
+    </div>
+    <div id="topbar">
+      <button class="chunk tool" id="album"><canvas data-icon="album"></canvas>明信片<span id="album-count">0/5</span></button>
+      <div class="tools">
+        <button id="sound" class="chunk square" aria-label="关闭声音" title="关闭声音（M）"><canvas data-icon="sound"></canvas></button>
+        <button id="help" class="chunk square" aria-label="玩法说明" title="玩法说明"><canvas data-icon="help"></canvas></button>
+        <button id="pause" class="chunk square" aria-label="暂停" title="暂停（P）" hidden><canvas data-icon="pause"></canvas></button>
+      </div>
+    </div>
+    <div id="shade" hidden>
+      <section id="dialog" role="dialog" aria-modal="true" aria-labelledby="heading" class="chunk paper" tabindex="-1">
+        <button id="dismiss" class="chunk square" aria-label="关闭"><canvas data-icon="close"></canvas></button>
+        <h2 id="heading"></h2>
+        <div id="instructions" hidden>
+          <p class="lead">按住上升，松开下降</p>
+          <p>用手指、鼠标或空格键控制小飞机。</p>
+          <div class="tip"><canvas id="example-letter"></canvas><span>收集金色信封，试试连续收信。</span></div>
+          <div class="tip"><canvas id="example-ring"></canvas><span>穿过风环，冲刺时能吸信、穿云。</span></div>
+          <div class="tip"><canvas id="example-cloud"></canvas><span>乌云让你减速，但不会坠机。</span></div>
+          <p>飞到终点，就能收到一张明信片。</p>
+          <button class="chunk amber wide" id="try">开始飞行</button>
+          <a id="source" href="./LICENSE" target="_blank" rel="noopener">开源许可 · MIT</a>
+        </div>
+        <div id="paused" hidden>
+          <p id="pause-route"></p>
+          <button class="chunk amber wide" id="resume"><canvas data-icon="play"></canvas>继续飞行</button>
+          <div class="duo"><button class="chunk" id="restart">重新飞行</button><button class="chunk" id="home">回到首页</button></div>
+        </div>
+        <div id="collection" hidden>
+          <div id="tabs" role="group" aria-label="选择航线"></div>
+          <article id="postcard">
+            <canvas id="view" aria-hidden="true"></canvas>
+            <div id="postmark" aria-hidden="true">已送达</div>
+            <h3 id="place"></h3><p id="letter"></p>
+          </article>
+          <p id="stats"></p>
+          <div class="duo" id="arrival-actions"><button class="chunk" id="retry">再飞一次</button><button class="chunk amber" id="next">下一站</button></div>
+          <button id="visit" class="chunk amber wide">飞往这里</button>
+        </div>
+      </section>
+    </div>
+    <div id="status" class="sr" aria-live="polite"></div>
+    <noscript>晚风邮差需要开启 JavaScript 才能起飞。</noscript>
+  </main>
+  <script src="src/pixel.js"></script>
+  <script src="src/lettering.js"></script>
+  <script src="src/sprites.js"></script>
+  <script src="src/islands.js"></script>
+  <script src="src/world.js"></script>
+  <script src="src/flight.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/game.js"></script>
+</body>
+</html>
