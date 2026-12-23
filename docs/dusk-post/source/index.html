@@ -1,0 +1,2651 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#302039"><title>晚风邮差 · 开源代码</title>
+<style>
+*{box-sizing:border-box}body{color:#36223b;background:#fff3cf;margin:0;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}main{width:min(900px,92%);margin:32px auto 88px}a{color:#713a44;font-weight:bold}nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px;flex-wrap:wrap}header{display:flex;align-items:center;gap:18px;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px}h1{margin:0;font-size:clamp(24px,4.8vw,36px);line-height:1.4;letter-spacing:.04em}img{width:100%;height:auto;image-rendering:pixelated;border:3px solid #33223d;display:block}header p{margin:6px 0 0;font-size:15px}strong{font-family:monospace}header a{color:#342137;text-decoration:none;display:inline-block;background:#ffcd54;border:3px solid #342137;box-shadow:0 4px #342137,inset 0 -4px #ed8839,inset 0 4px #fff298;padding:10px 20px 13px}code{color:#fff4ce;background:#36243e;padding:13px;display:block;overflow-wrap:anywhere;user-select:all;font-size:.98em}h2{margin:24px 0 12px;font-size:1.18em}details{border-bottom:1px solid #bf926c;background:#fff9de}summary{font:600 16px Consolas,monospace;padding:15px 17px;cursor:pointer}details[open] summary{background:#ffda88}pre{margin:0;max-height:65vh;overflow:auto;color:#fff8e6;background:#302340;padding:15px;font:14px/1.55 Consolas,monospace;tab-size:2}footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:20px} @media(max-width:600px){main{margin-top:17px}header a{width:100%;text-align:center}nav{font-size:14px}code{font-size:14px}}
+</style></head><body><main>
+<nav><a href="../">← 回到游戏</a><strong>v1.0.0　/　33199d6　/　MIT</strong></nav>
+<header><div><h1>晚风邮差 · 开源代码</h1><p>从小兔的围巾，到收信时的旋律。整款游戏都在这里。</p></div><a href="../Dusk-Post-source.zip" download>下载完整源码 ↓</a></header>
+<a href="../"><img src="cover.png" alt="晚风邮差 · 点击开始飞行"></a>
+<h2>克隆只读 Git 仓库</h2><code>git clone https://dusk-post-33199d.deed.page/source dusk-post</code>
+<h2>浏览文件</h2>
+<details><summary>README.md</summary><pre># 晚风邮差 · Dusk Post
+
+一个按键，五条航线，289 封散落在云海里的信。
+
+![晚风邮差：小兔驾驶红色邮机飞过落日下的灯塔与群岛](art/cover.png)
+
+## 起飞
+
+用浏览器打开 `index.html`，点 **开始飞行**。游戏不需要注册、联网或安装运行时。
+
+- **按住**屏幕、鼠标左键、空格、W 或方向键 ↑ 上升；**松开**下降。飞机会自动向前飞。
+- 沿着金色信封的轨迹飞。穿过青色风环可加速、吸信，还能暂时穿过乌云。
+- 遇到乌云只会减速并中断连收。每条航线不到一分钟，飞到终点就能获得一张明信片。收齐本关所有信件会盖上「全收集」邮戳。
+- 在首页的**明信片**中可任选一站，随时重飞。Esc / P 暂停，M 开关声音。切换到其他标签页会自动暂停。
+
+| 航线 | 信件 | 航线 | 信件 |
+| --- | ---: | --- | ---: |
+| 01 蜜橘湾 | 48 | 02 青柠群岛 | 54 |
+| 03 蔷薇岬 | 58 | 04 星灯海 | 62 |
+| 05 晨羽港 | 67 | 共计 | 289 |
+
+明信片、最高收信数、最高连收和声音设置只保存在当前浏览器的本地存储中。换浏览器、换网址或清除存储后不会同步。存储不可用时仍能完整游玩本次会话。
+
+## 开发与发布
+
+原生 HTML、CSS、Canvas 2D 和 Web Audio。无包管理器、CDN、运行时依赖、在线字体或素材下载。标题字形、角色、岛屿、云层、明信片及乐谱由项目代码直接生成，游戏不收集玩家信息。
+
+```sh
+# 可选：从仓库根目录启动本地静态站
+python -m http.server 8080 --bind 127.0.0.1
+
+# 可选：用 Node.js 内置模块构建一个可离线传递的 HTML
+node tools/build.mjs
+
+# 在已提交、无改动的 Git 工作区生成纯静态发布目录和对应源码包
+node tools/build.mjs --site
+```
+
+直接把 `dist/site/` 下的三个文件放到静态站点即可。也可以把 GitHub Pages 的发布源设为 `main` 分支根目录；所有资源使用相对路径，可以部署到子目录下。
+
+| 文件 | 工作内容 |
+| --- | --- |
+| `src/flight.js` | 航线、惯性、碰撞、连收、减速和着陆；不依赖浏览器 |
+| `src/game.js`、`src/game.css` | 输入、界面状态、存档、粒子和自适应布局 |
+| `src/pixel.js`、`src/lettering.js` | 整数像素绘图、标题、图标 |
+| `src/sprites.js`、`src/islands.js`、`src/world.js` | 小兔邮机、邮局、海岛与视差天空 |
+| `src/audio.js` | 原创合成器、乐谱、场景切换与音效 |
+
+## 验证
+
+```sh
+# Node.js 20+，无需安装 npm 包
+node --test tests/flight.test.cjs tests/audio.test.cjs
+
+# 可选：装有 Python Playwright 和 Chromium 时运行浏览器集成测试
+python -B tests/browser.py
+python -B tests/browser.py dist/Dusk-Post.html
+```
+
+浏览器测试使用独立的临时配置，覆盖桌面和模拟手机的按放、暂停、重开、五站收信与落地、明信片、存档和旋转屏幕。测试没有修改玩家坐标或分数。传入可选的第二个参数可将测试截图写入指定目录。
+
+## License / 许可
+
+本仓库中的游戏代码、图形、文字及配乐均采用 [MIT 许可证](LICENSE)。欢迎研究、修改和分发，请随副本保留版权声明和许可全文。
+
+*Dusk Post is an original one-button pixel-art flight game. Hold to climb, release to descend. Collect envelopes on five routes and bring home hand-stamped postcards. Open `index.html` directly to play.*
+</pre></details>
+<details><summary>art/mail.svg</summary><pre>&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 24 24&quot; shape-rendering=&quot;crispEdges&quot;&gt;&lt;path fill=&quot;#32203b&quot; d=&quot;M1 4h22v17H1z&quot;/&gt;&lt;path fill=&quot;#ffce67&quot; d=&quot;M3 6h18v13H3z&quot;/&gt;&lt;path stroke=&quot;#8c4240&quot; stroke-width=&quot;2&quot; fill=&quot;#fff2c6&quot; d=&quot;m3 6 9 8 9-8&quot;/&gt;&lt;path fill=&quot;#eb4638&quot; d=&quot;M9 11h6v5H9z&quot;/&gt;&lt;path fill=&quot;#fff4bf&quot; d=&quot;M10 12h2v1h-2z&quot;/&gt;&lt;/svg&gt;
+</pre></details>
+<details><summary>index.html</summary><pre>&lt;!doctype html&gt;
+&lt;html lang=&quot;zh-CN&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot;&gt;
+  &lt;meta name=&quot;theme-color&quot; content=&quot;#514169&quot;&gt;
+  &lt;meta name=&quot;description&quot; content=&quot;驾驶小兔的红色邮机，穿越五片天空，收集随风飘散的信。按住上升，松开下降。&quot;&gt;
+  &lt;title&gt;晚风邮差 · Dusk Post&lt;/title&gt;
+  &lt;link rel=&quot;icon&quot; type=&quot;image/svg+xml&quot; href=&quot;art/mail.svg&quot;&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;src/game.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main id=&quot;game&quot; data-scene=&quot;title&quot; aria-label=&quot;晚风邮差&quot;&gt;
+    &lt;canvas id=&quot;sky&quot; width=&quot;640&quot; height=&quot;360&quot; aria-hidden=&quot;true&quot;&gt;&lt;/canvas&gt;
+    &lt;div id=&quot;intro&quot;&gt;
+      &lt;h1&gt;&lt;span class=&quot;sr&quot;&gt;晚风邮差 · Dusk Post&lt;/span&gt;&lt;canvas id=&quot;logo&quot; aria-hidden=&quot;true&quot;&gt;&lt;/canvas&gt;&lt;canvas id=&quot;wordmark&quot; aria-hidden=&quot;true&quot;&gt;&lt;/canvas&gt;&lt;/h1&gt;
+      &lt;div id=&quot;launch&quot;&gt;
+        &lt;button class=&quot;chunk amber&quot; id=&quot;start&quot; aria-label=&quot;开始飞行&quot;&gt;&lt;canvas data-icon=&quot;play&quot;&gt;&lt;/canvas&gt;&lt;canvas id=&quot;start-type&quot;&gt;&lt;/canvas&gt;&lt;/button&gt;
+        &lt;p id=&quot;hint&quot;&gt;&lt;i class=&quot;hand&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;span&gt;按住上升&lt;/span&gt;&lt;b&gt;·&lt;/b&gt;&lt;span&gt;松开下降&lt;/span&gt;&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;flight-info&quot; hidden&gt;
+      &lt;div class=&quot;counter plaque&quot;&gt;&lt;canvas data-icon=&quot;mail&quot;&gt;&lt;/canvas&gt;&lt;strong id=&quot;count&quot;&gt;0&lt;/strong&gt;&lt;span id=&quot;total&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+      &lt;div id=&quot;route-status&quot;&gt;
+        &lt;strong id=&quot;route-label&quot;&gt;&lt;/strong&gt;
+        &lt;div id=&quot;track&quot; role=&quot;progressbar&quot; aria-label=&quot;飞行进度&quot; aria-valuemin=&quot;0&quot; aria-valuemax=&quot;100&quot; aria-valuenow=&quot;0&quot;&gt;&lt;div&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div id=&quot;combo&quot; hidden&gt;&lt;/div&gt;
+      &lt;div id=&quot;fly-note&quot; class=&quot;notice&quot; hidden&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;topbar&quot;&gt;
+      &lt;button class=&quot;chunk tool&quot; id=&quot;album&quot;&gt;&lt;canvas data-icon=&quot;album&quot;&gt;&lt;/canvas&gt;明信片&lt;span id=&quot;album-count&quot;&gt;0/5&lt;/span&gt;&lt;/button&gt;
+      &lt;div class=&quot;tools&quot;&gt;
+        &lt;button id=&quot;sound&quot; class=&quot;chunk square&quot; aria-label=&quot;关闭声音&quot; title=&quot;关闭声音（M）&quot;&gt;&lt;canvas data-icon=&quot;sound&quot;&gt;&lt;/canvas&gt;&lt;/button&gt;
+        &lt;button id=&quot;help&quot; class=&quot;chunk square&quot; aria-label=&quot;玩法说明&quot; title=&quot;玩法说明&quot;&gt;&lt;canvas data-icon=&quot;help&quot;&gt;&lt;/canvas&gt;&lt;/button&gt;
+        &lt;button id=&quot;pause&quot; class=&quot;chunk square&quot; aria-label=&quot;暂停&quot; title=&quot;暂停（P）&quot; hidden&gt;&lt;canvas data-icon=&quot;pause&quot;&gt;&lt;/canvas&gt;&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;shade&quot; hidden&gt;
+      &lt;section id=&quot;dialog&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-labelledby=&quot;heading&quot; class=&quot;chunk paper&quot; tabindex=&quot;-1&quot;&gt;
+        &lt;button id=&quot;dismiss&quot; class=&quot;chunk square&quot; aria-label=&quot;关闭&quot;&gt;&lt;canvas data-icon=&quot;close&quot;&gt;&lt;/canvas&gt;&lt;/button&gt;
+        &lt;h2 id=&quot;heading&quot;&gt;&lt;/h2&gt;
+        &lt;div id=&quot;instructions&quot; hidden&gt;
+          &lt;p class=&quot;lead&quot;&gt;按住上升，松开下降&lt;/p&gt;
+          &lt;p&gt;用手指、鼠标或空格键控制小飞机。&lt;/p&gt;
+          &lt;div class=&quot;tip&quot;&gt;&lt;canvas id=&quot;example-letter&quot;&gt;&lt;/canvas&gt;&lt;span&gt;收集金色信封，试试连续收信。&lt;/span&gt;&lt;/div&gt;
+          &lt;div class=&quot;tip&quot;&gt;&lt;canvas id=&quot;example-ring&quot;&gt;&lt;/canvas&gt;&lt;span&gt;穿过风环，冲刺时能吸信、穿云。&lt;/span&gt;&lt;/div&gt;
+          &lt;div class=&quot;tip&quot;&gt;&lt;canvas id=&quot;example-cloud&quot;&gt;&lt;/canvas&gt;&lt;span&gt;乌云让你减速，但不会坠机。&lt;/span&gt;&lt;/div&gt;
+          &lt;p&gt;飞到终点，就能收到一张明信片。&lt;/p&gt;
+          &lt;button class=&quot;chunk amber wide&quot; id=&quot;try&quot;&gt;开始飞行&lt;/button&gt;
+          &lt;a id=&quot;source&quot; href=&quot;./LICENSE&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;开源许可 · MIT&lt;/a&gt;
+        &lt;/div&gt;
+        &lt;div id=&quot;paused&quot; hidden&gt;
+          &lt;p id=&quot;pause-route&quot;&gt;&lt;/p&gt;
+          &lt;button class=&quot;chunk amber wide&quot; id=&quot;resume&quot;&gt;&lt;canvas data-icon=&quot;play&quot;&gt;&lt;/canvas&gt;继续飞行&lt;/button&gt;
+          &lt;div class=&quot;duo&quot;&gt;&lt;button class=&quot;chunk&quot; id=&quot;restart&quot;&gt;重新飞行&lt;/button&gt;&lt;button class=&quot;chunk&quot; id=&quot;home&quot;&gt;回到首页&lt;/button&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div id=&quot;collection&quot; hidden&gt;
+          &lt;div id=&quot;tabs&quot; role=&quot;group&quot; aria-label=&quot;选择航线&quot;&gt;&lt;/div&gt;
+          &lt;article id=&quot;postcard&quot;&gt;
+            &lt;canvas id=&quot;view&quot; aria-hidden=&quot;true&quot;&gt;&lt;/canvas&gt;
+            &lt;div id=&quot;postmark&quot; aria-hidden=&quot;true&quot;&gt;已送达&lt;/div&gt;
+            &lt;h3 id=&quot;place&quot;&gt;&lt;/h3&gt;&lt;p id=&quot;letter&quot;&gt;&lt;/p&gt;
+          &lt;/article&gt;
+          &lt;p id=&quot;stats&quot;&gt;&lt;/p&gt;
+          &lt;div class=&quot;duo&quot; id=&quot;arrival-actions&quot;&gt;&lt;button class=&quot;chunk&quot; id=&quot;retry&quot;&gt;再飞一次&lt;/button&gt;&lt;button class=&quot;chunk amber&quot; id=&quot;next&quot;&gt;下一站&lt;/button&gt;&lt;/div&gt;
+          &lt;button id=&quot;visit&quot; class=&quot;chunk amber wide&quot;&gt;飞往这里&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;status&quot; class=&quot;sr&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
+    &lt;noscript&gt;晚风邮差需要开启 JavaScript 才能起飞。&lt;/noscript&gt;
+  &lt;/main&gt;
+  &lt;script src=&quot;src/pixel.js&quot;&gt;&lt;/script&gt;
+  &lt;script src=&quot;src/lettering.js&quot;&gt;&lt;/script&gt;
+  &lt;script src=&quot;src/sprites.js&quot;&gt;&lt;/script&gt;
+  &lt;script src=&quot;src/islands.js&quot;&gt;&lt;/script&gt;
+  &lt;script src=&quot;src/world.js&quot;&gt;&lt;/script&gt;
+  &lt;script src=&quot;src/flight.js&quot;&gt;&lt;/script&gt;
+  &lt;script src=&quot;src/audio.js&quot;&gt;&lt;/script&gt;
+  &lt;script src=&quot;src/game.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre></details>
+<details><summary>src/audio.js</summary><pre>// Dusk Post — original score and miniature synth. No samples, assets or DOM hooks.
+(function (root) {
+  &#x27;use strict&#x27;;
+  if (root.PostAudio) return; // A second script tag must not orphan a running player.
+
+  // D major. Lowercase starts at C#4, uppercase at C#5; &#x27;-&#x27; is a rest.
+  // A suffix counts sixteenths (default: two). Each row is one 4/4 bar.
+  const pitches = { c: 61, d: 62, e: 64, f: 66, g: 67, a: 69, b: 71,
+                    C: 73, D: 74, E: 76, F: 78 };
+  // Bass, answering bass, then four close-voiced keys, low to high.
+  const chords = {
+    D:  [38, 45, 54, 57, 61, 64],  D6: [38, 45, 54, 57, 59, 62],
+    DF: [42, 45, 54, 57, 62, 64],  AC: [37, 40, 52, 57, 61, 64],
+    G:  [43, 38, 55, 59, 62, 66],  G6: [43, 38, 55, 59, 62, 64],
+    Bm: [35, 42, 54, 57, 59, 62],  &#x27;F#m&#x27;: [42, 37, 52, 57, 61, 66],
+    Em: [40, 47, 55, 59, 62, 64],  E7: [44, 40, 52, 56, 59, 62],
+    As: [45, 40, 55, 57, 62, 64],  A:  [45, 40, 52, 57, 61, 64],
+    Gm: [43, 38, 55, 58, 62, 64]
+  };
+
+  const pages = {
+    // On the mail shed roof: a little three-note pickup, then open sky.
+    roof: [
+      [&#x27;D6&#x27;, &#x27;-4 f3 a1 b4 a -&#x27;],     [&#x27;G&#x27;, &#x27;d4 - f a3 g1 f4&#x27;],
+      [&#x27;Em&#x27;, &#x27;e3 g1 b4 - a g e&#x27;],    [&#x27;As&#x27;, &#x27;d6 e4 - e f&#x27;]
+    ],
+    // The main call: F#–A–B, a dip, then the leap to E.
+    wing: [
+      [&#x27;D&#x27;, &#x27;- f3 a1 b3 a1 E4 D&#x27;],   [&#x27;AC&#x27;, &#x27;C3 b1 a4 - e a3 f1&#x27;],
+      [&#x27;G6&#x27;, &#x27;g3 b1 D a4 f b g&#x27;],     [&#x27;As&#x27;, &#x27;e6 - d e a4&#x27;]
+    ],
+    breeze: [
+      [&#x27;Bm&#x27;, &#x27;- f3 a1 b3 D1 F4 E&#x27;],  [&#x27;F#m&#x27;, &#x27;C4 a e - f a C&#x27;],
+      [&#x27;Em&#x27;, &#x27;b3 a1 g e4 d g b&#x27;],    [&#x27;A&#x27;, &#x27;a6 - e a C E&#x27;]
+    ],
+    // Lift above the cloud layer. The answering phrase starts on the beat.
+    sun: [
+      [&#x27;G&#x27;, &#x27;F5 E1 D4 b D E&#x27;],       [&#x27;DF&#x27;, &#x27;a3 f1 a D4 - E D&#x27;],
+      [&#x27;Em&#x27;, &#x27;b4 g3 a1 b4 E D&#x27;],     [&#x27;A&#x27;, &#x27;C6 a -4 a b&#x27;]
+    ],
+    islands: [
+      [&#x27;G&#x27;, &#x27;D3 b1 g4 - f g a&#x27;],     [&#x27;F#m&#x27;, &#x27;C4 E3 C1 a4 f e&#x27;],
+      [&#x27;Em&#x27;, &#x27;g3 e1 d e4 g b D&#x27;],    [&#x27;As&#x27;, &#x27;E6 D4 -4 e&#x27;]
+    ],
+    // Half-time, low register, with a borrowed minor iv at the horizon.
+    shade: [
+      [&#x27;Bm&#x27;, &#x27;f6 d -4 f a&#x27;],         [&#x27;DF&#x27;, &#x27;e4 d4 a6 -&#x27;],
+      [&#x27;G6&#x27;, &#x27;b4 - a g3 e1 d4&#x27;],     [&#x27;Gm&#x27;, &#x27;e6 d6 -4&#x27;]
+    ],
+    climb: [
+      [&#x27;DF&#x27;, &#x27;-4 f a d4 - e&#x27;],       [&#x27;E7&#x27;, &#x27;e3 b1 b4 - d e b&#x27;],
+      [&#x27;As&#x27;, &#x27;a3 g1 e g4 a b D&#x27;],    [&#x27;A&#x27;, &#x27;C4 E4 - e a C&#x27;]
+    ],
+    return: [
+      [&#x27;D6&#x27;, &#x27;- f3 a1 b3 a1 F4 D&#x27;],  [&#x27;AC&#x27;, &#x27;E3 C1 a4 - e a C&#x27;],
+      [&#x27;Bm&#x27;, &#x27;D3 F1 E D4 b a f&#x27;],    [&#x27;DF&#x27;, &#x27;a6 - f a D E&#x27;]
+    ],
+    harbor: [
+      [&#x27;G&#x27;, &#x27;F4 D b4 - b a&#x27;],        [&#x27;Em&#x27;, &#x27;g3 b1 a g4 e d e&#x27;],
+      [&#x27;A&#x27;, &#x27;a3 C1 E C4 b a e&#x27;],     [&#x27;D6&#x27;, &#x27;d8 -4 e f&#x27;]
+    ],
+    porch: [
+      [&#x27;D6&#x27;, &#x27;-10 a f d&#x27;],           [&#x27;DF&#x27;, &#x27;e4 - f a4 -4&#x27;],
+      [&#x27;G6&#x27;, &#x27;b3 a1 g4 e4 d4&#x27;],      [&#x27;As&#x27;, &#x27;e6 -4 d e a&#x27;]
+    ],
+    album: [
+      [&#x27;G&#x27;, &#x27;- d g3 a1 b4 - f&#x27;],     [&#x27;DF&#x27;, &#x27;a6 f4 - e d&#x27;],
+      [&#x27;Em&#x27;, &#x27;e4 g b4 a g e&#x27;],       [&#x27;A&#x27;, &#x27;c4 e4 a4 -4&#x27;]
+    ],
+    window: [
+      [&#x27;Bm&#x27;, &#x27;b4 - a f3 d1 f4&#x27;],     [&#x27;Em&#x27;, &#x27;g6 e4 - b a&#x27;],
+      [&#x27;As&#x27;, &#x27;e4 a D4 a e d&#x27;],       [&#x27;D6&#x27;, &#x27;d10 -6&#x27;]
+    ]
+  };
+  const scores = {
+    title:   [86, &#x27;roof&#x27;, &#x27;wing&#x27;, &#x27;islands&#x27;, &#x27;window&#x27;],
+    flight:  [106, &#x27;wing&#x27;, &#x27;breeze&#x27;, &#x27;sun&#x27;, &#x27;islands&#x27;, &#x27;shade&#x27;, &#x27;climb&#x27;, &#x27;return&#x27;, &#x27;harbor&#x27;],
+    arrival: [80, &#x27;porch&#x27;, &#x27;album&#x27;, &#x27;window&#x27;],
+    album:   [76, &#x27;album&#x27;, &#x27;shade&#x27;, &#x27;roof&#x27;, &#x27;window&#x27;]
+  };
+  const routes = [ // transposition, flight tempo offset, broken-chord order
+    [0, 0, [0, 2, 1, 3]], [-2, 4, [3, 1, 2, 0]], [3, 8, [1, 3, 2, 0]]
+  ];
+  let song = &#x27;title&#x27;, route = 0, unit = 15 / scores.title[0];
+
+  // Arrange just the current bar. The second pass changes the orchestration,
+  // rather than copying the entire tune or allocating a song-length buffer.
+  function arrange(bar) {
+    const book = scores[song], page = Math.floor(bar / 4);
+    const part = book[1 + page % (book.length - 1)];
+    const reprise = Math.floor(page / (book.length - 1)) % 2 === 1;
+    const [chord, line] = pages[part][bar % 4];
+    const [bass, fifth, ...keys] = chords[chord];
+    const sky = song === &#x27;flight&#x27;, quiet = song === &#x27;album&#x27; || song === &#x27;arrival&#x27;;
+    const glide = part === &#x27;shade&#x27; || (part === &#x27;climb&#x27; &amp;&amp; bar % 4 &lt; 2);
+    const drive = sky &amp;&amp; !glide;
+    const notes = Array.from({ length: 16 }, () =&gt; []);
+    const put = (step, color, key, length, level, offset = 0) =&gt; {
+      notes[step].push([color, key + routes[route][0], length * unit, level, offset]);
+    };
+
+    const airy = part === &#x27;sun&#x27; || (reprise &amp;&amp; part === &#x27;wing&#x27;);
+    const lead = quiet || glide ? &#x27;bell&#x27; : airy ? &#x27;flute&#x27; : &#x27;reed&#x27;;
+    let at = 0;
+    for (const token of line.split(&#x27; &#x27;)) {
+      const span = Number(token.slice(1)) || 2;
+      if (token[0] !== &#x27;-&#x27;) {
+        const pitch = pitches[token[0]];
+        const level = (quiet ? .072 : .091) * (span === 1 ? .68 : at % 4 ? .9 : 1);
+        put(at, lead, pitch, span * .87, level);
+        // A single, soft chip echo, never a feedback loop.
+        if (span &gt;= 3) put(at, &#x27;echo&#x27;, pitch, span * .66, level * .18, 3 * unit);
+      }
+      at += span;
+    }
+
+    const strum = (step, length, level) =&gt; {
+      keys.forEach((pitch, i) =&gt; put(step, &#x27;keys&#x27;, pitch, length, level, i * .011));
+    };
+    if (drive) {
+      put(0, &#x27;bass&#x27;, bass, 4.8, .115);
+      put(6, &#x27;bass&#x27;, fifth, 1.55, .074);
+      put(8, &#x27;bass&#x27;, bar % 2 ? bass : bass + 12, 3.7, .094);
+      if (bar % 4 !== 3) put(14, &#x27;bass&#x27;, fifth, 1.5, .063);
+      strum(2, 2.9, .029);
+      strum(bar % 2 ? 10 : 9, 2.4, .025);
+      if (part === &#x27;sun&#x27; || part === &#x27;return&#x27;) strum(14, 1.4, .019);
+    } else {
+      put(0, &#x27;bass&#x27;, bass, 8.8, quiet ? .066 : .08);
+      if (bar % 4 !== 3) put(10, &#x27;bass&#x27;, fifth, 3.7, .049);
+      strum(0, 11, quiet ? .022 : .026);
+    }
+
+    const figure = routes[route][2];
+    const pattern = drive ? [0, 6, 12, 14] : [2, 6, 8, 12];
+    pattern.forEach((s, i) =&gt; {
+      if ((drive &amp;&amp; !reprise &amp;&amp; i === 0) || (bar % 4 === 3 &amp;&amp; i &gt; 1)) return;
+      const k = figure[reprise ? 3 - i : i];
+      put(s, &#x27;pluck&#x27;, keys[k] + (quiet || (reprise &amp;&amp; i === 2) ? 12 : 0), 2.6, i === 2 ? .033 : .026);
+    });
+
+    if (drive || (song === &#x27;title&#x27; &amp;&amp; (part === &#x27;wing&#x27; || part === &#x27;islands&#x27;))) {
+      const weight = drive ? 1 : .53;
+      const drum = (step, kind, length, level) =&gt; notes[step].push([kind, 0, length, level * weight, 0]);
+      drum(0, &#x27;kick&#x27;, .17, .137);
+      drum(bar % 2 ? 10 : 8, &#x27;kick&#x27;, .15, .103);
+      for (const s of [4, 12]) {
+        drum(s, &#x27;brush&#x27;, .115, .049);
+        drum(s, &#x27;rim&#x27;, .076, .034);
+      }
+      for (const s of [2, 6, 10, 14]) drum(s, &#x27;brush&#x27;, .046, s === 6 ? .027 : .018);
+      if (bar % 4 === 3) drum(15, &#x27;brush&#x27;, .056, .022);
+    }
+    return notes;
+  }
+
+  // A short harmonic palette instead of raw square waves. Each row is
+  // [sine partials, attack, decay, sustain fraction, release, stereo pan].
+  const colors = {
+    reed:  [[1, .14, .25, .045, .082, 0, .027], .014, .12, .68, .115, -.055],
+    flute: [[1, .25, .085, .03],                .026, .14, .75, .14,   .05],
+    echo:  [[1, .08, .04],                      .038, .16, .38, .22,   .36],
+    bell:  [[1, .27, .04, .105, 0, .025],       .009, .43, .22, .34,  -.12],
+    pluck: [[1, .32, .17, .06, .024],           .007, .24, .11, .14,   .29],
+    keys:  [[1, .16, -.09, .04, .028],          .031, .35, .33, .21,  -.21],
+    bass:  [[1, .44, .21, .07],                 .012, .24, .55, .086,  0],
+    kick:  [[1, .19],                           .004, .18, .012, .03,  0],
+    rim:   [[1, .35, .14],                      .003, .08, .023, .025, -.11],
+    brush: [null,                               .003, .12, .022, .04,   .16],
+    wind:  [null,                               .073, .34, .23, .21,    .12]
+  };
+
+  // Deterministic band-limited paper/air noise, shared by all one-shots.
+  function noise(ac, low, high) {
+    const sr = ac.sampleRate;
+    const buffer = ac.createBuffer(1, sr, sr);
+    const data = buffer.getChannelData(0);
+    const slow = 1 - Math.exp(-2 * Math.PI * low / sr);
+    const fast = 1 - Math.exp(-2 * Math.PI * high / sr);
+    let seed = 21703, a = 0, b = 0;
+    for (let i = 0; i &lt; data.length; i++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) &gt;&gt;&gt; 0;
+      const white = seed / 2147483648 - 1;
+      a += (white - a) * fast;
+      b += (white - b) * slow;
+      data[i] = (a - b) * 1.65;
+    }
+    return buffer;
+  }
+
+  function makeBank(ac) {
+    const filter = ac.createBiquadFilter();
+    filter.type = &#x27;lowpass&#x27;;
+    filter.frequency.value = Math.min(4450, ac.sampleRate * .42);
+    filter.Q.value = -4;
+    filter.connect(ac.destination);
+    const bank = {};
+    for (const [name, [partials, , , , , pan]] of Object.entries(colors)) {
+      const out = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain();
+      if (out.pan) out.pan.value = pan;
+      out.connect(filter);
+      const wave = partials &amp;&amp; ac.createPeriodicWave(new Float32Array(partials.length + 1),
+                                                   new Float32Array([0, ...partials]));
+      const buffer = partials ? null : name === &#x27;wind&#x27; ? noise(ac, 130, 1200) : noise(ac, 980, 5100);
+      bank[name] = { out, wave, buffer };
+    }
+    return bank;
+  }
+
+  let ctx = null, bank;
+  const voices = new Set();
+  const frequency = midi =&gt; 440 * 2 ** ((midi - 69) / 12);
+
+  function voice(time, name, key, length, level, fx = false, bend) {
+    if (voices.size &gt;= 64) return;
+    const { out, wave, buffer } = bank[name];
+    const [, attack, decay, sustain, release] = colors[name];
+    const source = buffer ? ctx.createBufferSource() : ctx.createOscillator();
+    const env = ctx.createGain();
+    if (buffer) {
+      source.buffer = buffer;
+    } else {
+      source.setPeriodicWave(wave);
+      const drum = name === &#x27;kick&#x27; || name === &#x27;rim&#x27;;
+      const start = drum ? (name === &#x27;kick&#x27; ? 139 : 245) : frequency(key);
+      const end = drum ? (name === &#x27;kick&#x27; ? 53 : 166) : frequency(bend ?? key);
+      source.frequency.setValueAtTime(start, time);
+      if (start !== end) source.frequency.exponentialRampToValueAtTime(end, time + length * .78);
+      if (name === &#x27;reed&#x27; || name === &#x27;flute&#x27;) {
+        // Small breath into the note, delayed six-cent vibrato on held notes.
+        source.detune.setValueAtTime(-11, time);
+        source.detune.linearRampToValueAtTime(0, time + .033);
+        let cents = 6;
+        for (let dt = .275; dt &lt; length; dt += .104, cents *= -1) {
+          source.detune.linearRampToValueAtTime(cents, time + dt);
+        }
+      }
+    }
+    const gain = env.gain, off = time + length, endTime = off + release;
+    const peak = time + Math.min(attack, length * .45);
+    gain.setValueAtTime(0, time);
+    gain.linearRampToValueAtTime(level, peak);
+    gain.exponentialRampToValueAtTime(level * sustain, Math.min(off, peak + decay));
+    gain.setValueAtTime(level * sustain, off);
+    gain.exponentialRampToValueAtTime(.00004, endTime);
+    gain.linearRampToValueAtTime(0, endTime + .004);
+    source.connect(env);
+    env.connect(out);
+    const v = { source, env, fx, time };
+    voices.add(v);
+    source.onended = () =&gt; {
+      voices.delete(v);
+      source.disconnect();
+      env.disconnect();
+      source.onended = null;
+    };
+    source.start(time);
+    source.stop(endTime + .006);
+  }
+
+  function fade(includeFx) {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    for (const v of voices) {
+      if (v.fading || (v.fx &amp;&amp; !includeFx)) continue;
+      v.fading = true;
+      const gain = v.env.gain;
+      if (gain.cancelAndHoldAtTime) gain.cancelAndHoldAtTime(t);
+      else {
+        const level = gain.value;
+        gain.cancelScheduledValues(t);
+        gain.setValueAtTime(level, t);
+      }
+      if (v.time &gt;= t) gain.setValueAtTime(0, t);
+      gain.linearRampToValueAtTime(0, t + .028);
+      v.source.stop(t + .03);
+    }
+  }
+
+  // One audio-clock lookahead for all scenes. A hidden tab suspends the
+  // actual context: keep its queued audio, including partially played notes.
+  let enabled = true, hidden = false, paused = false;
+  let timer = null, cursor = 0, due = 0, remaining = 0, barNotes;
+  const stepTime = step =&gt; unit * (step % 4 &lt; 2 ? 1.06 : .94);
+  const awake = () =&gt; enabled &amp;&amp; !hidden;
+
+  function stopTimer() {
+    if (timer !== null) root.clearInterval(timer);
+    timer = null;
+  }
+
+  // In the pause menu the context stays live for UI sounds. Cancel the
+  // backing track and rewind only the ticks that have not sounded yet.
+  function stopClock() {
+    stopTimer();
+    if (!due) return;
+    const now = ctx.currentTime;
+    while (cursor &amp;&amp; due - stepTime(cursor - 1) &gt;= now) due -= stepTime(--cursor);
+    remaining = Math.max(0, due - now);
+    due = 0;
+    barNotes = null;
+  }
+
+  function pump() {
+    const now = ctx.currentTime;
+    if (due &lt; now) due = now + .015; // Do not play a burst after a stalled frame.
+    while (due &lt; now + .19) {
+      const tick = cursor % 16;
+      if (!barNotes || !tick) barNotes = arrange(Math.floor(cursor / 16));
+      for (const [color, key, length, level, offset] of barNotes[tick]) {
+        voice(due + offset, color, key, length, level);
+      }
+      due += stepTime(cursor++);
+    }
+  }
+
+  function startClock() {
+    if (!ctx || !awake() || paused || timer !== null || ctx.state !== &#x27;running&#x27;) return;
+    if (!due) due = ctx.currentTime + Math.max(.015, remaining);
+    timer = root.setInterval(pump, 48);
+    pump();
+  }
+
+  function scene(name, routeIndex = 0) {
+    if (name === &#x27;pause&#x27;) {
+      if (!paused) {
+        paused = true;
+        stopClock();
+        fade(false);
+      }
+      return;
+    }
+    if (!Object.prototype.hasOwnProperty.call(scores, name)) return;
+    const index = Number.isFinite(routeIndex) ? Math.max(0, Math.floor(routeIndex)) % routes.length : 0;
+    if (song !== name || route !== index) {
+      stopClock();
+      fade(false);
+      song = name;
+      route = index;
+      unit = 15 / (scores[song][0] + (song === &#x27;flight&#x27; ? routes[route][1] : 0));
+      cursor = remaining = 0;
+      barNotes = null;
+    }
+    paused = false;
+    startClock();
+  }
+
+  const cooldown = { click: .035, start: .25, letter: .055, boost: .16, hit: .14, finish: .62, stamp: .09 };
+  const last = new Map();
+  function play(name, combo = 0) {
+    if (!ctx || !awake() || !Object.prototype.hasOwnProperty.call(cooldown, name)) return;
+    if (ctx.state !== &#x27;running&#x27; &amp;&amp; pending?.action !== &#x27;resume&#x27;) return;
+    const t = ctx.currentTime + .005;
+    if (t - (last.get(name) ?? -1) &lt; cooldown[name]) return;
+    last.set(name, t);
+    const shift = routes[route][0];
+    const fx = (delay, color, key, duration, level, bend) =&gt; {
+      voice(t + delay, color, key + shift, duration, level, true, bend == null ? undefined : bend + shift);
+    };
+    switch (name) {
+      case &#x27;click&#x27;:
+        fx(0, &#x27;pluck&#x27;, 71, .061, .081, 69);
+        fx(0, &#x27;brush&#x27;, 0, .034, .028);
+        break;
+      case &#x27;start&#x27;:
+        [66, 69, 71, 76, 74].forEach((p, i) =&gt; {
+          fx([0, .085, .14, .265, .38][i], &#x27;flute&#x27;, p, i === 4 ? .24 : .094, .103);
+        });
+        fx(0, &#x27;wind&#x27;, 0, .29, .064);
+        break;
+      case &#x27;letter&#x27;: {
+        const steps = [62, 64, 66, 69, 71, 74, 76, 78, 81];
+        const i = Number.isFinite(combo) ? Math.max(0, Math.min(6, Math.floor(combo))) : 0;
+        fx(0, &#x27;pluck&#x27;, steps[i], .095, .108);
+        fx(.074, &#x27;bell&#x27;, steps[i + 2], .17, .087);
+        fx(0, &#x27;brush&#x27;, 0, .055, .026);
+        break;
+      }
+      case &#x27;boost&#x27;:
+        fx(0, &#x27;wind&#x27;, 0, .42, .117);
+        fx(0, &#x27;bass&#x27;, 45, .32, .075, 57);
+        fx(.07, &#x27;flute&#x27;, 57, .34, .067, 69);
+        fx(.28, &#x27;bell&#x27;, 74, .15, .059);
+        break;
+      case &#x27;hit&#x27;:
+        fx(0, &#x27;kick&#x27;, 0, .19, .156);
+        fx(0, &#x27;brush&#x27;, 0, .105, .081);
+        fx(.014, &#x27;reed&#x27;, 62, .235, .092, 47);
+        break;
+      case &#x27;finish&#x27;:
+        [57, 62, 66, 69, 71, 76, 74].forEach((p, i) =&gt; fx(i * .103, &#x27;bell&#x27;, p, i === 6 ? .58 : .21, .092));
+        [50, 57, 66, 71].forEach(p =&gt; fx(.618, &#x27;keys&#x27;, p, .61, .042));
+        break;
+      case &#x27;stamp&#x27;:
+        fx(0, &#x27;brush&#x27;, 0, .083, .093);
+        fx(.016, &#x27;bass&#x27;, 50, .095, .156, 36);
+        fx(.084, &#x27;rim&#x27;, 0, .056, .048);
+        fx(.113, &#x27;pluck&#x27;, 69, .102, .064);
+        break;
+    }
+  }
+
+  // A queued suspend may not have changed ctx.state yet when visibility
+  // flips back. Pair each request with its own completion, not a second timer.
+  let pending = null;
+  function syncPower() {
+    if (!ctx || ctx.state === &#x27;closed&#x27;) return;
+    const on = awake(), action = on ? &#x27;resume&#x27; : &#x27;suspend&#x27;;
+    if (!enabled) {
+      stopClock();
+      fade(true);
+      last.clear();
+    } else if (hidden) stopTimer();
+    if (pending &amp;&amp; pending.action === action) return pending.done;
+    if (!pending &amp;&amp; ctx.state === (on ? &#x27;running&#x27; : &#x27;suspended&#x27;)) {
+      if (on) startClock();
+      return;
+    }
+    const request = { action };
+    pending = request;
+    const failed = () =&gt; {
+      if (pending !== request) return;
+      pending = null;
+      if (!on) { stopClock(); fade(true); }
+    };
+    try {
+      request.done = Promise.resolve(ctx[action]()).then(() =&gt; {
+        if (pending !== request) return;
+        pending = null;
+        if (on) startClock();
+      }, failed);
+      return request.done;
+    } catch { failed(); }
+  }
+
+  function unlock() {
+    if (!ctx || ctx.state === &#x27;closed&#x27;) {
+      let ac;
+      try {
+        const Audio = root.AudioContext || root.webkitAudioContext;
+        if (!Audio) return;
+        ac = new Audio();
+        bank = makeBank(ac);
+        ctx = ac;
+        ctx.onstatechange = () =&gt; {
+          if (ac !== ctx) return;
+          if (ac.state === &#x27;running&#x27;) startClock();
+          else if (ac.state === &#x27;closed&#x27;) {
+            stopClock();
+            pending = null;
+            last.clear();
+            voices.clear();
+            ac.onstatechange = null;
+            ctx = bank = null;
+          } else stopTimer();
+        };
+      } catch {
+        try { if (ac) Promise.resolve(ac.close()).catch(() =&gt; {}); } catch { /* no audio device */ }
+        return;
+      }
+    }
+    return syncPower();
+  }
+
+  function setEnabled(value) {
+    enabled = !!value;
+    return syncPower();
+  }
+  function setHidden(value) {
+    hidden = !!value;
+    return syncPower();
+  }
+
+  root.PostAudio = { unlock, setEnabled, scene, play, setHidden };
+})(globalThis);
+</pre></details>
+<details><summary>src/flight.js</summary><pre>(function () {
+  &#x27;use strict&#x27;;
+
+  const HEIGHT = 360;
+  const START_Y = 176;
+  const FLOOR = 290;
+  const CEILING = 58;
+  const RUNWAY_Y = 294;
+  const PHRASE = 312;
+  const APPROACH = 224;
+  const MAX_STEP = 1 / 120;
+  const EPSILON = 1e-9;
+
+  // Each pair ends a smooth arc at the given altitude. A cloud at a turn
+  // sits off the mail line; a ring leads through a cloud on the next arc.
+  const ROUTES = [
+    [
+      [202, &#x27;letter&#x27;], [155, &#x27;cloud&#x27;], [108, &#x27;ring&#x27;], [184, &#x27;letter&#x27;],
+      [238, &#x27;cloud&#x27;], [177, &#x27;ring&#x27;], [118, &#x27;cloud&#x27;], [166, &#x27;letter&#x27;],
+      [226, &#x27;ring&#x27;], [234]
+    ],
+    [
+      [198, &#x27;letter&#x27;], [135, &#x27;ring&#x27;], [104, &#x27;cloud&#x27;], [211, &#x27;letter&#x27;],
+      [250, &#x27;cloud&#x27;], [136, &#x27;ring&#x27;], [108, &#x27;cloud&#x27;], [190, &#x27;letter&#x27;],
+      [248, &#x27;ring&#x27;], [168, &#x27;cloud&#x27;], [226]
+    ],
+    [
+      [200, &#x27;letter&#x27;], [151, &#x27;cloud&#x27;], [238, &#x27;ring&#x27;], [154, &#x27;cloud&#x27;],
+      [100, &#x27;letter&#x27;], [198, &#x27;ring&#x27;], [258, &#x27;cloud&#x27;], [146, &#x27;letter&#x27;],
+      [102, &#x27;ring&#x27;], [218, &#x27;cloud&#x27;], [152, &#x27;ring&#x27;], [237]
+    ],
+    [
+      [195, &#x27;letter&#x27;], [115, &#x27;ring&#x27;], [228, &#x27;letter&#x27;], [250, &#x27;cloud&#x27;],
+      [121, &#x27;ring&#x27;], [96, &#x27;cloud&#x27;], [215, &#x27;letter&#x27;], [135, &#x27;cloud&#x27;],
+      [254, &#x27;ring&#x27;], [131, &#x27;cloud&#x27;], [226, &#x27;ring&#x27;], [111, &#x27;cloud&#x27;], [222]
+    ],
+    [
+      [201, &#x27;letter&#x27;], [246, &#x27;cloud&#x27;], [105, &#x27;ring&#x27;], [249, &#x27;cloud&#x27;],
+      [155, &#x27;letter&#x27;], [94, &#x27;ring&#x27;], [219, &#x27;cloud&#x27;], [115, &#x27;ring&#x27;],
+      [260, &#x27;cloud&#x27;], [109, &#x27;letter&#x27;], [232, &#x27;ring&#x27;], [98, &#x27;cloud&#x27;],
+      [176, &#x27;ring&#x27;], [242]
+    ]
+  ];
+
+  const RUN = [56, 106, 156, 206, 256];
+  const REST = [62, 124, 188, 250];
+
+  function smooth(t) {
+    return t * t * (3 - 2 * t);
+  }
+
+  function makeItems(arcs, x) {
+    const items = [];
+    let from = START_Y;
+    let afterRing = false;
+    for (const [to, accent] of arcs) {
+      const beats = accent === &#x27;cloud&#x27; &amp;&amp; !afterRing ? REST : RUN;
+      for (const offset of beats) {
+        const type = afterRing &amp;&amp; offset === PHRASE / 2 ? &#x27;cloud&#x27; : &#x27;letter&#x27;;
+        const y = Math.round(from + (to - from) * smooth(offset / PHRASE));
+        items.push({ type, x: x + offset, y, used: false });
+      }
+      x += PHRASE;
+      if (accent) {
+        const y = accent === &#x27;cloud&#x27; ? to + (to &lt; HEIGHT / 2 ? 66 : -66) : to;
+        items.push({ type: accent, x, y, used: false });
+      }
+      afterRing = accent === &#x27;ring&#x27;;
+      from = to;
+    }
+    return items;
+  }
+
+  function viewportWidth(aspect, fallback) {
+    const width = HEIGHT * aspect;
+    return Number.isFinite(width) &amp;&amp; width &gt; 0 ? width : fallback;
+  }
+
+  function playerX(width) {
+    // Keep the tail on screen in portrait and reserve the rest for lookahead.
+    return Math.min(width / 2, 160, Math.max(36, Math.round(width * 0.22)));
+  }
+
+  function resize(state, aspect) {
+    const width = viewportWidth(aspect, state.width);
+    const x = playerX(width);
+    // Move the route origin with the plane, not the progress counter. Even
+    // an item partway through its contact window keeps exactly the same dx.
+    const delta = x - state.x;
+    if (delta) {
+      for (const item of state.items) item.x += delta;
+    }
+    state.x = x;
+    state.width = width;
+  }
+
+  function cruise(route) {
+    return 84 + 2 * route;
+  }
+
+  function create(route = 0, aspect = 16 / 9) {
+    if (!Number.isInteger(route) || route &lt; 0 || route &gt;= ROUTES.length) {
+      throw new RangeError(&#x27;routeIndex must be an integer from 0 to 4&#x27;);
+    }
+    const width = viewportWidth(aspect, 640);
+    const x = playerX(width);
+    const arcs = ROUTES[route];
+    const items = makeItems(arcs, x);
+    return {
+      route, width, height: HEIGHT, x, y: START_Y, vy: 0,
+      distance: 0, length: PHRASE * arcs.length + APPROACH,
+      speed: cruise(route), elapsed: 0,
+      letters: 0, total: items.filter(item =&gt; item.type === &#x27;letter&#x27;).length,
+      combo: 0, bestCombo: 0, boost: 0, hurt: 0, finished: false,
+      items, _next: 0, _landingY: null
+    };
+  }
+
+  function fly(state, dt, held) {
+    const left = state.length - state.distance;
+    if (left &lt;= APPROACH) {
+      if (state._landingY === null) state._landingY = state.y;
+      const t = 1 - left / APPROACH;
+      const drop = RUNWAY_Y - state._landingY;
+      state.y = state._landingY + drop * smooth(t);
+      state.vy = drop * 6 * t * (1 - t) * state.speed / APPROACH;
+      return;
+    }
+
+    // Ease into full controls at launch. Integrate velocity with linear drag
+    // exactly so that a short tap is useful even at a low rendering rate.
+    const target = (held ? -156 : 134) * Math.min(1, 0.32 + 0.48 * state.elapsed);
+    const drag = 7.5;
+    const dv = (target - state.vy) * (1 - Math.exp(-drag * dt));
+    state.y += target * dt - dv / drag;
+    state.vy += dv;
+    if (state.y &lt;= CEILING || state.y &gt;= FLOOR) {
+      state.y = Math.max(CEILING, Math.min(FLOOR, state.y));
+      state.vy = 0;
+    }
+  }
+
+  // Ellipse radii in screen-world units. Clouds only catch the fuselage;
+  // envelopes and rings give credit for brushing them with a wing.
+  const RADII = { letter: [33, 31], cloud: [35, 21], ring: [21, 34] };
+  const MAGNET = [51, 59];
+
+  function contacts(state, events) {
+    // Adjacent contact windows overlap. Only retire a settled prefix; an
+    // untouched cloud must not mask a letter or ring just behind it.
+    let pendingLetter = false;
+    for (let i = state._next; i &lt; state.items.length; i++) {
+      const item = state.items[i];
+      const dx = item.x - state.x - state.distance;
+      if (dx &gt; MAGNET[0]) break;
+      const mail = item.type === &#x27;letter&#x27;;
+      const normal = RADII[item.type];
+      if (item.used || dx &lt; -normal[0]) {
+        if (i === state._next) {
+          if (mail &amp;&amp; !item.used) state.combo = 0;
+          state._next++;
+        }
+        continue;
+      }
+
+      // Keep mail in delivery order until a miss is certain. Clouds and
+      // rings still react immediately, independently of the current streak.
+      if (mail &amp;&amp; pendingLetter) continue;
+      const [rx, ry] = mail &amp;&amp; state.boost &gt; 0 ? MAGNET : normal;
+      const dy = item.y - state.y;
+      if ((dx / rx) ** 2 + (dy / ry) ** 2 &gt; 1) {
+        if (mail) pendingLetter = true;
+        continue;
+      }
+      item.used = true;
+      const x = item.x - state.distance;
+      if (mail) {
+        state.letters++;
+        state.combo++;
+        state.bestCombo = Math.max(state.bestCombo, state.combo);
+        events.push({ type: &#x27;letter&#x27;, x, y: item.y, combo: state.combo });
+      } else if (item.type === &#x27;ring&#x27;) {
+        state.boost = 1.75;
+        state.hurt = 0;
+        events.push({ type: &#x27;boost&#x27;, x, y: item.y });
+      } else if (!state.hurt &amp;&amp; !state.boost) {
+        state.combo = 0;
+        state.hurt = 1.2;
+        events.push({ type: &#x27;hit&#x27;, x, y: item.y });
+      }
+    }
+  }
+
+  function step(state, dt, held) {
+    const events = [];
+    if (!Number.isFinite(dt) || dt &lt;= 0 || state.finished) return events;
+    // Consume the whole frame, including stalls, without tunnelling or
+    // advancing the clock beyond touchdown.
+    while (dt &gt; EPSILON &amp;&amp; !state.finished) {
+      // End a substep at the exact expiry of a speed effect. Snap away
+      // floating-point dust so it cannot grant an extra tick of immunity.
+      const effect = state.boost || state.hurt || Infinity;
+      const h = Math.min(dt, MAX_STEP, effect, (state.length - state.distance) / state.speed);
+      dt -= h;
+      state.elapsed += h;
+      state.distance += h * state.speed;
+      state.boost = state.boost &gt; h + EPSILON ? state.boost - h : 0;
+      state.hurt = state.hurt &gt; h + EPSILON ? state.hurt - h : 0;
+      fly(state, h, held);
+      contacts(state, events);
+
+      const left = state.length - state.distance;
+      if (left &lt;= EPSILON) {
+        state.distance = state.length;
+        state.y = RUNWAY_Y;
+        state.vy = state.speed = state.boost = state.hurt = 0;
+        state.finished = true;
+        events.push({ type: &#x27;finish&#x27;, x: state.x, y: state.y });
+      } else {
+        const factor = state.boost &gt; 0 ? 1.45 : state.hurt &gt; 0 ? 0.65 : 1;
+        const brake = Math.min(1, 0.25 + 0.75 * left / 40);
+        state.speed = cruise(state.route) * factor * brake;
+      }
+    }
+    return events;
+  }
+
+  const api = { create, step, resize };
+  if (typeof module === &#x27;object&#x27; &amp;&amp; module.exports) module.exports = api;
+  else globalThis.PostFlight = api;
+})();
+</pre></details>
+<details><summary>src/game.css</summary><pre>:root {
+  color-scheme: light;
+  --ink: #35243d;
+  --cream: #fff3cd;
+  --gold: #ffcf53;
+  --edge: clamp(2px,.33vmin,5px);
+  --pad: clamp(17px,3.4vmin,48px);
+  --tool: clamp(43px,6.55vmin,82px);
+  --ui: clamp(15px,2.18vmin,28px);
+  --cut: calc(var(--edge) * 2);
+  font-family: &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, system-ui, sans-serif;
+  color:var(--ink);
+  font-synthesis: weight;
+}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#563c5d;overscroll-behavior:none}
+[hidden]{display:none!important}
+canvas{display:block;image-rendering:pixelated;pointer-events:none}
+button{cursor:pointer;appearance:none;-webkit-tap-highlight-color:transparent;font:inherit;font-weight:800;min-height:44px;color:var(--ink);padding:0;user-select:none;touch-action:manipulation;flex-shrink:0}
+button:focus-visible{outline:4px solid #fffef1;outline-offset:5px;filter:drop-shadow(0 0 4px #372345)}
+button:disabled{cursor:default;opacity:.6}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%);white-space:nowrap}
+#game,#sky,#intro,#shade,#flight-info{position:absolute;inset:0;width:100%;height:100%}
+#game{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;isolation:isolate}
+#sky{background:linear-gradient(#6791ce,#f6ab94,#fece76)}
+#intro,#flight-info,#topbar{pointer-events:none}
+#intro button,#topbar button{pointer-events:auto}
+#topbar{position:absolute;top:max(var(--pad),env(safe-area-inset-top));left:max(var(--pad),env(safe-area-inset-left));right:max(var(--pad),env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:12px;z-index:1}
+.tools{display:flex;gap:calc(var(--tool)*.34);margin-left:auto}
+/* Pixel corners are real stepped edges, not a rounded rectangle. */
+.chunk,.plaque{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.55em;isolation:isolate;background:var(--ink);border:0;box-shadow:0 calc(var(--edge)*-1) 0 var(--ink),0 var(--edge) 0 var(--ink),var(--edge) 0 0 var(--ink),calc(-1*var(--edge)) 0 0 var(--ink),0 calc(2*var(--edge)) 0 #472c47,var(--edge) var(--edge) 0 #472c47,calc(-1*var(--edge)) var(--edge) 0 #472c47;--fill:#ffebbc;--side:#d09261;--lit:#fffcdc;--base:var(--edge)}
+.chunk::before,.plaque::before{content:&#x27;&#x27;;position:absolute;inset:0;pointer-events:none;z-index:-1;background:var(--fill);box-shadow:inset 0 var(--base) 0 var(--lit),inset var(--base) 0 0 var(--lit),inset 0 calc(-2*var(--base)) 0 var(--side),inset calc(-1*var(--base)) 0 0 var(--side);clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,calc(100% - var(--cut)) var(--edge),calc(100% - var(--edge)) var(--edge),calc(100% - var(--edge)) var(--cut),100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--edge)) calc(100% - var(--cut)),calc(100% - var(--edge)) calc(100% - var(--edge)),calc(100% - var(--cut)) calc(100% - var(--edge)),calc(100% - var(--cut)) 100%,var(--cut) 100%,var(--cut) calc(100% - var(--edge)),var(--edge) calc(100% - var(--edge)),var(--edge) calc(100% - var(--cut)),0 calc(100% - var(--cut)),0 var(--cut),var(--edge) var(--cut),var(--edge) var(--edge),var(--cut) var(--edge))}
+.amber{--fill:#ffce50;--lit:#fff595;--side:#eb8237}
+@media (hover:hover){button:hover:not(:disabled){filter:brightness(1.07);transform:translateY(-2px)}}
+button:active:not(:disabled){transform:translateY(var(--edge));filter:brightness(.97)}
+.square,.tool{height:var(--tool);min-height:0;padding-bottom:var(--edge);font-size:var(--ui)}
+.square{width:var(--tool)}
+.square canvas,.tool canvas,.counter canvas{width:calc(var(--tool)*.56);height:auto}
+.tool{padding-inline:.8em;gap:.52em}
+#album-count{font-size:.92em;color:#8a4938;font-weight:900;letter-spacing:.06em;font-family:Consolas,monospace}
+#intro{--left:32%;--logo:min(44vw,80vh);--button:min(22.4vw,41vh)}
+h1{margin:0;position:absolute;top:25%;left:var(--left);width:var(--logo);transform:translateX(-50%);display:flex;align-items:center;flex-direction:column;gap:.65vh}
+#logo{width:100%}
+#wordmark{width:55%}
+#launch{position:absolute;top:55%;left:var(--left);display:flex;flex-direction:column;align-items:center;transform:translateX(-50%);width:max-content;gap:3.5vh}
+#start{width:var(--button);height:calc(var(--button)*.269);min-height:0;padding-bottom:calc(var(--edge)*1.3);gap:7%;--base:calc(var(--button)*.014);box-shadow:0 calc(var(--edge)*-1.25) 0 var(--ink),0 calc(var(--edge)*1.15) 0 var(--ink),calc(var(--edge)*1.25) 0 0 var(--ink),calc(-1.25*var(--edge)) 0 0 var(--ink),0 calc(2.9*var(--edge)) 0 var(--ink),var(--edge) calc(2*var(--edge)) 0 var(--ink),calc(-1*var(--edge)) calc(2*var(--edge)) 0 var(--ink)}
+#start-type{width:54%}
+#start [data-icon]{width:11.5%}
+#hint,.notice{display:flex;align-items:center;justify-content:center;gap:.55em;font-weight:800;letter-spacing:.1em;font-size:clamp(14px,2.27vmin,28px);margin:0;color:#fff4d5;background:#392741d9;line-height:1.6;padding:.13em 1em .21em;box-shadow:3px 0 0 #392741d9,-3px 0 0 #392741d9}
+#hint b{color:#ffc35a}
+.hand{width:.75em;height:1em;display:inline-block;border:.114em solid #ffdda2;position:relative;border-radius:.32em;margin-right:.2em}
+.hand::before{content:&#x27;&#x27;;position:absolute;height:.28em;width:.12em;background:#ffdda2;left:calc(50% - .06em);top:.08em}
+/* In-flight instruments */
+.counter{position:absolute;left:max(var(--pad),env(safe-area-inset-left));top:max(var(--pad),env(safe-area-inset-top));height:var(--tool);font-size:calc(var(--ui)*1.35);font-family:Consolas,monospace;padding:0 .58em var(--edge);gap:.32em;line-height:1}
+#total{font-size:.71em;color:#834039}
+#combo{position:absolute;left:var(--pad);top:calc(max(var(--pad),env(safe-area-inset-top)) + var(--tool) + 12px);color:#fff3ad;font-size:var(--ui);font-weight:900;text-shadow:2px 2px 0 var(--ink),-1px -1px 0 var(--ink);background:#412947b8;padding:.2em .56em}
+#route-status{position:absolute;left:50%;top:max(var(--pad),env(safe-area-inset-top));transform:translateX(-50%);display:grid;justify-items:center;gap:.4em;font-size:var(--ui);width:min(30vw,40vh);color:#fff8df;text-shadow:2px 2px var(--ink),-1px -1px var(--ink),1px -1px var(--ink),-1px 1px var(--ink)}
+#track{width:100%;height:clamp(9px,1.58vh,21px);background:#664469;border:var(--edge) solid var(--ink)}
+#track div{height:100%;background:#ffcf52;box-shadow:inset 0 2px #fff39e;transform-origin:left;transform:scaleX(0)}
+.notice{position:absolute;bottom:max(10%,env(safe-area-inset-bottom));left:50%;width:max-content;max-width:90%;transform:translateX(-50%);text-align:center;padding:.36em .9em}
+/* The station notice board folds into a postcard album. */
+#shade{display:flex;align-items:center;justify-content:center;background:#1c112b7d;z-index:2;padding:16px;overflow-y:auto;touch-action:pan-y}
+#dialog{background:#ffefc9;--fill:#ffefc9;--side:#d79664;--lit:#fffde7;max-height:calc(100dvh - 42px);overflow-y:auto;touch-action:pan-y;display:block;width:min(510px,94vw);padding:clamp(19px,3.6vmin,30px);text-align:center;font-size:clamp(15px,2.2vmin,19px);outline:none;scrollbar-width:thin}
+#dialog::before{position:absolute;min-height:100%}
+#dialog &gt; [id]:not(button){width:100%}
+#dialog h2{font-size:1.42em;font-weight:950;letter-spacing:.055em;margin:.15em 0 .85em}
+#dismiss{position:absolute;right:15px;top:13px;width:35px;height:35px;--edge:2px;--cut:4px;z-index:2;--fill:#ffb078;--side:#d36550}
+#dismiss canvas{width:22px}
+#dialog p{margin:.88em 0;line-height:1.58;font-weight:600}
+#dialog .lead{font-size:1.2em;color:#ae4538;margin-bottom:.2em}
+.tip{display:grid;grid-template-columns:55px auto;align-items:center;text-align:left;min-height:56px;justify-content:flex-start;gap:12px;margin-block:9px;line-height:1.5}
+.tip canvas{justify-self:center;width:36px}
+#example-cloud{width:54px}#example-ring{width:28px}
+#dialog button:not(.square){padding:.62em .76em .76em;--edge:2px;--cut:4px}
+#dialog .wide{width:100%;margin:.6em 0 .35em;font-size:1.11em}
+#dialog .wide canvas{width:1.2em}
+.duo{display:flex;gap:16px;justify-content:space-between;margin-top:.86em;padding-bottom:.3em}
+.duo button{flex:1}
+#tabs{display:flex;gap:12px;margin:0 0 1.1em;justify-content:center}
+#tabs button{flex:1;min-width:0;font-family:Consolas,monospace}
+#tabs button[aria-pressed=true]{--fill:#ffca58;--side:#e58044;--lit:#fff89d}
+#tabs button.done::after{content:&#x27;&#x27;;width:7px;height:7px;background:#b73739;position:absolute;top:6px;right:5px}
+#postcard{position:relative;background:#fffbdf;padding:9px;border:2px solid #bb735b;box-shadow:0 4px 0 #dfa56e}
+#view{width:100%;height:auto}
+#postmark{position:absolute;right:4%;top:7%;width:3.8em;line-height:3.4em;transform:rotate(14deg);border:3px double #b54037;background:#ffedbcc7;color:#b54037;font-size:.94em;font-weight:900;border-radius:50%}
+#place{font-size:1.24em;margin:.46em 0 .1em}
+#dialog #letter{margin:.18em auto .36em;max-width:23em;color:#77454d;font-size:.91em}
+#stats{font-size:.92em}
+@media(max-aspect-ratio:13/10) and (min-aspect-ratio:1/1){#intro{--left:30%;--logo:48vw;--button:27vw}h1{top:29%}#launch{top:53%}}
+@media(max-aspect-ratio:1/1){
+  #intro{--left:50%;--logo:min(88vw,56vh);--button:min(57vw,35vh)}
+  h1{top:max(15.5%,calc(env(safe-area-inset-top) + 67px));gap:.05vh} #launch{top:64%;gap:2.65vh}
+  #wordmark{width:52%}#hint{font-size:clamp(14px,3.6vw,20px)}
+  #route-status{width:42%;font-size:14px;top:calc(max(var(--pad),env(safe-area-inset-top)) + var(--tool) + 12px)}
+  #combo{top:calc(max(var(--pad),env(safe-area-inset-top)) + var(--tool) + 12px);font-size:13px}
+  .notice{font-size:15px}
+}
+@media(max-width:420px){#dialog{padding:18px 15px}#dialog h2{font-size:1.3em}#dismiss{width:31px;height:31px;right:10px;top:11px}.tip{grid-template-columns:45px auto;gap:8px}.tool{padding-inline:.6em}#dialog .tip{font-size:14px}#example-cloud{width:43px}}
+@media(max-height:535px) and (orientation:landscape){:root{--tool:36px;--pad:13px;--ui:14px}#intro{--button:min(26vw,45vh)}#hint{font-size:12px}h1{top:23%}#launch{top:54%;gap:4.8vh}#dialog{max-height:none;margin:auto}#shade{align-items:flex-start;padding:20px}#route-status{gap:4px}.notice{font-size:13px;bottom:6%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-height:535px) and (orientation:landscape){
+  #dialog{font-size:14px;max-width:min(680px,94vw);width:100%;padding:12px 24px}
+  #dialog h2{margin:.2em 0 .44em;font-size:1.32em}
+  #dialog p{margin:.42em 0}#dialog .lead{margin:.25em 0}
+  .tip{min-height:33px;max-width:345px;margin:2px auto;gap:11px}
+  #example-ring{width:20px}#example-cloud{width:39px}#example-letter{width:29px}
+  #dialog .wide{margin:.3em auto;max-width:380px}
+  #collection:not([hidden]){display:grid;grid-template-columns:1.16fr 1fr;gap:6px 17px;align-items:center}
+  #postcard{grid-column:1;grid-row:1/5}#place{font-size:1.07em}#tabs{margin:.4em 0;gap:7px}
+  #dialog #tabs button{padding:.46em .25em}#arrival-actions{margin-top:0;gap:11px}
+  #dialog button:not(.square){padding:.5em;min-height:35px}
+  #dialog #letter{font-size:.9em}#dismiss{right:9px;top:9px;width:29px;height:29px}
+}
+@media(max-width:366px){#hint{font-size:13px}.counter{gap:.25em}#tabs{gap:9px}#combo{font-size:12px}}
+@media(pointer:coarse){.hand{display:none}}
+
+#source{display:block;width:max-content;font-size:.83em;color:#72464b;margin:.65em auto 0;text-underline-offset:3px}
+#postmark{white-space:nowrap}
+@media(max-height:535px) and (orientation:landscape){#source{margin:.32em auto 0}}
+</pre></details>
+<details><summary>src/game.js</summary><pre>(() =&gt; {
+  &#x27;use strict&#x27;;
+  const {draw,round,sheet,clamp,mod,seeded}=Pixel;
+  const {plane,letter,cloud,ring}=PostSprites;
+  const audio=PostAudio;
+  const $=id=&gt;document.getElementById(id);
+  const game=$(&#x27;game&#x27;), canvas=$(&#x27;sky&#x27;), panel=$(&#x27;dialog&#x27;);
+  const destinations=[
+    [&#x27;蜜橘湾&#x27;,&#x27;海风吹开了信封，整座小镇都闻到了橘子香。&#x27;],
+    [&#x27;青柠群岛&#x27;,&#x27;鲸鱼刚从窗下游过。我数了数，它背着七座岛。&#x27;],
+    [&#x27;蔷薇岬&#x27;,&#x27;今天的晚霞像一枚邮票。我把它贴在了海平线上。&#x27;],
+    [&#x27;星灯海&#x27;,&#x27;每当你的红飞机经过，海上的灯就多亮一盏。&#x27;],
+    [&#x27;晨羽港&#x27;,&#x27;最后一封信写给你：辛苦啦，小邮差，回家吃早饭吧！&#x27;]
+  ];
+  const key=&#x27;dusk-post:v1&#x27;;
+  function load(){
+    let raw={};
+    try{raw=JSON.parse(localStorage.getItem(key))||{};}catch{/* An offline or private window can still play. */}
+    return {sound:raw.sound!==false,records:destinations.map((_,i)=&gt;{
+      const entry=raw.records?.[i];
+      return entry &amp;&amp; Number.isInteger(entry.letters) &amp;&amp; entry.letters&gt;=0 &amp;&amp; Number.isInteger(entry.combo)? {letters:entry.letters,combo:entry.combo}:null;
+    })};
+  }
+  const save=load();
+  function persist(){try{localStorage.setItem(key,JSON.stringify(save));}catch{/* In-memory save for this session. */}}
+  const collected=()=&gt;save.records.filter(Boolean).length;
+  function suggested(){const i=save.records.indexOf(null);return i===-1?0:i;}
+  const reduced=matchMedia(&#x27;(prefers-reduced-motion:reduce)&#x27;);
+  let scene=&#x27;title&#x27;, flight=null, renderer, ctx, aspect=1, menuTime=0, animationTime=0;
+  let selected=0, previousButton=null, down=false, pointer=null, noteUntil=0, completed=0;
+  const sparks=[], random=seeded(51), cards=new Map(),heldKeys=new Set();
+  const controls=[&#x27;Space&#x27;,&#x27;ArrowUp&#x27;,&#x27;KeyW&#x27;];
+  const replace=PostType.replace;
+  document.querySelectorAll(&#x27;[data-icon]&#x27;).forEach(node=&gt;replace(node,PostType.icon(node.dataset.icon)));
+  replace($(&#x27;logo&#x27;),PostType.title());replace($(&#x27;wordmark&#x27;),PostType.subtitle());replace($(&#x27;start-type&#x27;),PostType.buttonText());
+  replace($(&#x27;example-letter&#x27;),letter);replace($(&#x27;example-ring&#x27;),ring);replace($(&#x27;example-cloud&#x27;),cloud);
+  function soundState(){
+    audio.setEnabled(save.sound);
+    replace($(&#x27;sound&#x27;).firstElementChild,PostType.icon(&#x27;sound&#x27;,!save.sound));
+    const msg=save.sound?&#x27;关闭声音&#x27;:&#x27;开启声音&#x27;;
+    $(&#x27;sound&#x27;).setAttribute(&#x27;aria-label&#x27;,msg);$(&#x27;sound&#x27;).title=msg+&#x27;（M）&#x27;;
+  }
+  function size(){
+    const w=Math.max(1,game.clientWidth),h=Math.max(1,game.clientHeight);
+    aspect=w/h;
+    // Keep gameplay in the same 360-high space at every device pixel ratio.
+    const width=clamp(round(360*aspect),90,1920);
+    if(flight)PostFlight.resize(flight,width/360);
+    const route=flight?.route||0;
+    if(renderer&amp;&amp;renderer.w===width&amp;&amp;renderer.menu===!flight&amp;&amp;renderer.route===route)return;
+    canvas.width=width;canvas.height=360;ctx=draw(canvas);
+    renderer=PostWorld.cache(width,route,!flight);
+  }
+  function clearInput(){down=false;heldKeys.clear();pointer=null;}
+  function focus(node){node?.focus({preventScroll:true});}
+  function change(next){
+    clearInput();scene=next;
+    game.dataset.scene=next;
+    const modal=[&#x27;album&#x27;,&#x27;arrival&#x27;,&#x27;pause&#x27;,&#x27;help&#x27;].includes(next);
+    $(&#x27;intro&#x27;).hidden=!!flight||modal;
+    $(&#x27;topbar&#x27;).hidden=modal;
+    $(&#x27;album&#x27;).hidden=$(&#x27;help&#x27;).hidden=!!flight;
+    $(&#x27;pause&#x27;).hidden=!flight;
+    $(&#x27;flight-info&#x27;).hidden=!flight||modal;
+    $(&#x27;album-count&#x27;).textContent=`${collected()}/5`;
+    $(&#x27;shade&#x27;).hidden=!modal;
+    $(&#x27;instructions&#x27;).hidden=next!==&#x27;help&#x27;;$(&#x27;paused&#x27;).hidden=next!==&#x27;pause&#x27;;
+    $(&#x27;collection&#x27;).hidden=next!==&#x27;arrival&#x27;&amp;&amp;next!==&#x27;album&#x27;;
+    $(&#x27;heading&#x27;).textContent={help:&#x27;怎么玩&#x27;,album:&#x27;我的明信片&#x27;,pause:&#x27;飞行暂停&#x27;,arrival:collected()===5?&#x27;五站集齐！&#x27;:&#x27;平安送达！&#x27;}[next]||&#x27;&#x27;;
+    if(modal){
+      panel.scrollTop=$(&#x27;shade&#x27;).scrollTop=0;
+      focus(panel);
+    }else if(document.activeElement instanceof HTMLElement){document.activeElement.blur();}
+    audio.scene(next===&#x27;help&#x27;?&#x27;album&#x27;:next,flight?.route||0);
+    size();
+  }
+  function title(returnFocus=false){
+    flight=null;sparks.length=0;change(&#x27;title&#x27;);
+    if(returnFocus)focus(previousButton||$(&#x27;start&#x27;));
+  }
+  function speak(text){$(&#x27;status&#x27;).textContent=text;}
+  function note(text,duration){
+    $(&#x27;fly-note&#x27;).textContent=text;noteUntil=animationTime+duration;
+    $(&#x27;fly-note&#x27;).hidden=false;speak(text);
+  }
+  function start(route=suggested()){
+    audio.unlock();sparks.length=0;flight=PostFlight.create(route,aspect);
+    completed=0;
+    $(&#x27;route-label&#x27;).textContent=`${route+1} / 5　${destinations[route][0]}`;
+    $(&#x27;total&#x27;).textContent=&#x27;/&#x27;+flight.total;
+    $(&#x27;pause-route&#x27;).textContent=destinations[route][0]+&#x27; · 按住上升，松开下降&#x27;;
+    change(&#x27;flight&#x27;);audio.play(&#x27;start&#x27;);note(&#x27;按住上升　·　松开下降&#x27;,3.5);hud();
+  }
+  function pause(){if(scene===&#x27;flight&#x27;&amp;&amp;!flight.finished){change(&#x27;pause&#x27;);speak(&#x27;飞行已暂停&#x27;);}}
+  function resume(){change(&#x27;flight&#x27;);note(&#x27;按住上升　·　松开下降&#x27;,1.6);}
+  function dismiss(){if(scene===&#x27;pause&#x27;)resume();else title(scene!==&#x27;arrival&#x27;);}
+  function showAlbum(route,arrived=false){
+    selected=route;
+    $(&#x27;tabs&#x27;).hidden=$(&#x27;visit&#x27;).hidden=arrived;
+    $(&#x27;arrival-actions&#x27;).hidden=!arrived;
+    $(&#x27;next&#x27;).textContent=route===4?&#x27;查看明信片&#x27;:&#x27;下一站&#x27;;
+    const found=save.records[route];
+    const total=PostFlight.create(route).total;
+    for(const [i,n] of [...$(&#x27;tabs&#x27;).children].entries()){
+      n.classList.toggle(&#x27;done&#x27;,!!save.records[i]);n.setAttribute(&#x27;aria-pressed&#x27;,i===route?&#x27;true&#x27;:&#x27;false&#x27;);
+    }
+    if(!cards.has(route)){
+      const v=sheet(440,360), postcard=sheet(440,173),d=draw(v);
+      PostWorld.cache(440,route,false).paint(d,4.2);
+      d.stamp(PostIslands.island(1052,115,route%2?&#x27;port&#x27;:&#x27;light&#x27;),277,140,.85);
+      d.stamp(plane(.38),59,109,.85);
+      draw(postcard).stamp(v,0,-86);cards.set(route,postcard);
+    }
+    replace($(&#x27;view&#x27;),cards.get(route));$(&#x27;postmark&#x27;).hidden=!found;
+    $(&#x27;postmark&#x27;).textContent=found?.letters===total?&#x27;全收集&#x27;:&#x27;已送达&#x27;;
+    $(&#x27;place&#x27;).textContent=destinations[route][0];
+    $(&#x27;letter&#x27;).textContent=found?destinations[route][1]:&#x27;飞到这座小岛，收下寄给你的明信片。&#x27;;
+    $(&#x27;stats&#x27;).textContent=arrived?`收信 ${flight.letters} / ${total}　·　最高连收 ${flight.bestCombo}`:
+      found?`最多收信 ${found.letters} / ${total}　·　最高连收 ${found.combo}`:`已收到 ${collected()} / 5 张明信片`;
+    $(&#x27;visit&#x27;).textContent=(found?&#x27;再飞一次&#x27;:&#x27;飞往&#x27;)+&#x27; · &#x27;+destinations[route][0];
+  }
+  function album(){
+    selected=flight?.route??Math.max(0,save.records.findIndex(Boolean));flight=null;
+    showAlbum(selected);change(&#x27;album&#x27;);
+  }
+  function arrive(){
+    const {route,letters,bestCombo}=flight,prev=save.records[route];
+    save.records[route]={letters:Math.max(letters,prev?.letters||0),combo:Math.max(bestCombo,prev?.combo||0)};
+    persist();showAlbum(route,true);change(&#x27;arrival&#x27;);audio.play(&#x27;stamp&#x27;);
+    speak(`${destinations[route][0]}已到达，收信 ${letters} 封。`);
+  }
+  function toggleSound(){save.sound=!save.sound;soundState();if(save.sound){audio.unlock();audio.play(&#x27;click&#x27;);}persist();}
+  function button(id,fn){
+    $(id).addEventListener(&#x27;click&#x27;,()=&gt;{
+      if(scene===&#x27;title&#x27;&amp;&amp;id!==&#x27;sound&#x27;)previousButton=$(id);
+      if(id!==&#x27;sound&#x27;){audio.unlock();audio.play(&#x27;click&#x27;);}fn();
+      if(id===&#x27;sound&#x27;&amp;&amp;scene===&#x27;flight&#x27;)$(id).blur();
+    });
+  }
+  button(&#x27;sound&#x27;,toggleSound);button(&#x27;start&#x27;,()=&gt;start());button(&#x27;try&#x27;,()=&gt;start());button(&#x27;pause&#x27;,pause);
+  button(&#x27;help&#x27;,()=&gt;change(&#x27;help&#x27;));button(&#x27;dismiss&#x27;,dismiss);button(&#x27;album&#x27;,album);
+  button(&#x27;resume&#x27;,resume);button(&#x27;home&#x27;,()=&gt;title());button(&#x27;restart&#x27;,()=&gt;start(flight.route));
+  button(&#x27;visit&#x27;,()=&gt;start(selected));button(&#x27;retry&#x27;,()=&gt;start(flight.route));
+  button(&#x27;next&#x27;,()=&gt;{if(flight.route===4)album();else start(flight.route+1);});
+  destinations.forEach(([name],i)=&gt;{
+    const n=document.createElement(&#x27;button&#x27;);n.textContent=`0${i+1}`;n.className=&#x27;chunk&#x27;;n.setAttribute(&#x27;aria-label&#x27;,name);
+    n.onclick=()=&gt;{audio.play(&#x27;click&#x27;);showAlbum(i);};$(&#x27;tabs&#x27;).append(n);
+  });
+  $(&#x27;shade&#x27;).addEventListener(&#x27;click&#x27;,e=&gt;{if(e.target===$(&#x27;shade&#x27;)&amp;&amp;scene!==&#x27;arrival&#x27;)dismiss();});
+  function onKey(e){
+    if(e.altKey||e.metaKey||e.ctrlKey)return;
+    if(e.code===&#x27;KeyM&#x27;&amp;&amp;!e.repeat){toggleSound();return;}
+    if(scene===&#x27;flight&#x27;&amp;&amp;!flight.finished){
+      if([&#x27;KeyP&#x27;,&#x27;Escape&#x27;].includes(e.code)&amp;&amp;!e.repeat){e.preventDefault();pause();return;}
+      if(controls.includes(e.code)&amp;&amp;!(e.target instanceof HTMLButtonElement&amp;&amp;e.code===&#x27;Space&#x27;)){
+        e.preventDefault();heldKeys.add(e.code);return;
+      }
+    }else if(scene===&#x27;title&#x27;){
+      if(!(e.target instanceof HTMLButtonElement)&amp;&amp;[&#x27;Space&#x27;,&#x27;Enter&#x27;,&#x27;ArrowUp&#x27;].includes(e.code)&amp;&amp;!e.repeat){
+        e.preventDefault();start();if(e.code!==&#x27;Enter&#x27;)heldKeys.add(e.code);
+      }
+    }else if(!$(&#x27;shade&#x27;).hidden){
+      if(e.code===&#x27;Escape&#x27;&amp;&amp;!e.repeat){e.preventDefault();dismiss();return;}
+      if(e.code===&#x27;Tab&#x27;){
+        const btns=Array.from(panel.querySelectorAll(&#x27;button, a[href]&#x27;)).filter(b=&gt;b.offsetHeight&amp;&amp;!b.disabled);
+        if(!btns.length)return;
+        const first=btns[0],last=btns.at(-1);
+        if(e.shiftKey&amp;&amp;(e.target===first||e.target===panel)){e.preventDefault();focus(last);}
+        else if(!e.shiftKey&amp;&amp;e.target===last){e.preventDefault();focus(first);}
+      }
+      if(!e.repeat&amp;&amp;!(e.target instanceof HTMLAnchorElement)&amp;&amp;(e.code===&#x27;KeyP&#x27;&amp;&amp;scene===&#x27;pause&#x27;||!(e.target instanceof HTMLButtonElement)&amp;&amp;[&#x27;Enter&#x27;,&#x27;Space&#x27;].includes(e.code))){
+        e.preventDefault();$({pause:&#x27;resume&#x27;,arrival:&#x27;next&#x27;,album:&#x27;visit&#x27;,help:&#x27;try&#x27;}[scene]).click();
+      }
+    }
+  }
+  window.addEventListener(&#x27;keydown&#x27;,onKey);
+  window.addEventListener(&#x27;keyup&#x27;,e=&gt;heldKeys.delete(e.code));
+  game.addEventListener(&#x27;pointerdown&#x27;,e=&gt;{
+    if(scene!==&#x27;flight&#x27;||e.target.closest(&#x27;button&#x27;)||e.button!==0||pointer!==null)return;
+    e.preventDefault();audio.unlock();down=true;pointer=e.pointerId;
+    try{game.setPointerCapture(pointer);}catch{/* pointerup is also bound to window */}
+  });
+  for(const ev of [&#x27;pointerup&#x27;,&#x27;pointercancel&#x27;,&#x27;lostpointercapture&#x27;])window.addEventListener(ev,e=&gt;{
+    if(e.pointerId===pointer){down=false;pointer=null;}
+  });
+  game.addEventListener(&#x27;contextmenu&#x27;,e=&gt;e.preventDefault());
+  window.addEventListener(&#x27;blur&#x27;,()=&gt;{clearInput();pause();});
+  document.addEventListener(&#x27;visibilitychange&#x27;,()=&gt;{if(document.hidden)pause();audio.setHidden(document.hidden);last=0;});
+  window.addEventListener(&#x27;resize&#x27;,size);
+
+  function hero(t){
+    const w=renderer.w, narrow=aspect&lt;=1;
+    const s=narrow?Math.min(w/194,.895):clamp(w/393,1.02,1.94);
+    const x=w*(narrow?.5:aspect&lt;1.3?.728:.7),y=(narrow?170:138)+Math.sin(t*1.64)*4;
+    const {ctx:c,rect,oval,line,glint,stamp}=ctx;
+    // A dotted pen stroke loops behind the plane like a postal cancellation.
+    const nodes=narrow?[[0,11],[-37,23],[-68,22],[-90,0],[-68,-18],[-50,-1],[-85,31],[-146,12]]:
+      [[0,11],[-25,24],[-45,32],[-54,18],[-47,9],[-36,15],[-38,28],[-65,56]];
+    const base=x-47*s,yy=y+9*s;
+    c.globalAlpha=.9;
+    for(let i=0;i&lt;nodes.length-1;i++){
+      const a=nodes[Math.max(i-1,0)],b=nodes[i],e=nodes[i+1],f=nodes[Math.min(i+2,nodes.length-1)];
+      const steps=round(Math.hypot(e[0]-b[0],e[1]-b[1])*1.6);
+      for(let j=0;j&lt;steps;j++){
+        const v=j/steps;
+        const at=q=&gt;.5*(2*b[q]+(e[q]-a[q])*v+(2*a[q]-5*b[q]+4*e[q]-f[q])*v*v+(-a[q]+3*b[q]-3*e[q]+f[q])*v*v*v);
+        const phase=(i+v)*3.5-t*.6;
+        if(mod(phase,1)&lt;.55)rect(base+at(0)*s,yy+at(1)*s,Math.max(1,s),Math.max(1,s),&#x27;#fff6d2&#x27;);
+      }
+    }
+    c.globalAlpha=1;
+    for(let i=0;i&lt;5;i++){
+      const q=mod(t*1.36+i*.3,1.5);c.globalAlpha=.89-q*.52;
+      oval(x-(46+q*25)*s,y+(13+q*10)*s,(2+q*2)*s,(1.2+q*1.5)*s,&#x27;#fff4dc&#x27;);
+    }
+    c.globalAlpha=1;
+    for(const [a,b,r] of [[-39,-26,3],[-60,-13,2],[39,-27,2],[55,-17,3],[58,8,1],[-32,40,2]]){
+      glint(x+a*s,y+b*s,r+round(Math.sin(t*2.4+a)*.6),&#x27;#fff9ce&#x27;);
+    }
+    c.save();c.translate(round(x),round(y));c.rotate(-.073+Math.sin(t*1.37)*.028);stamp(plane(t),-60*s,-42*s,s);c.restore();
+    // A few petals drifting across the lower corners.
+    for(let i=0;i&lt;17;i++){
+      const u=mod(t*(9+i%5)+i*63,w+20)-10,v=289+22*Math.sin(t+i*14)+i%5*12;
+      line(u,v,u+2,v-1,i%3===0?&#x27;#fd8755&#x27;:&#x27;#ffda74&#x27;);
+    }
+  }
+  function burst(e){
+    if(reduced.matches)return;
+    const tones=e.type===&#x27;hit&#x27;?[&#x27;#73557f&#x27;,&#x27;#ffbe65&#x27;,&#x27;#fff5cd&#x27;]:e.type===&#x27;boost&#x27;?[&#x27;#76ffe4&#x27;,&#x27;#dcfff3&#x27;,&#x27;#f4ff8b&#x27;]:[&#x27;#fffbe3&#x27;,&#x27;#ffb526&#x27;,&#x27;#ffea80&#x27;];
+    const size=e.type===&#x27;letter&#x27;?10:e.type===&#x27;finish&#x27;?70:21;
+    for(let i=0;i&lt;size;i++){
+      const a=random(0,Math.PI*2),v=random(28,e.type===&#x27;finish&#x27;?190:88);
+      sparks.push({x:e.x,y:e.y,vx:v*Math.cos(a),vy:v*Math.sin(a)-(e.type===&#x27;finish&#x27;?72:0),life:random(.23,.6),tone:tones[i%3]});
+    }
+  }
+  function hud(){
+    const f=flight;
+    $(&#x27;count&#x27;).textContent=f.letters;
+    $(&#x27;track&#x27;).firstElementChild.style.transform=`scaleX(${f.distance/f.length})`;
+    $(&#x27;track&#x27;).setAttribute(&#x27;aria-valuenow&#x27;,round(100*f.distance/f.length));
+    $(&#x27;combo&#x27;).hidden=f.combo&lt;2;$(&#x27;combo&#x27;).textContent=`连收 ×${f.combo}`;
+    $(&#x27;fly-note&#x27;).hidden=animationTime&gt;=noteUntil;
+  }
+  function renderFlight(t,dt){
+    const {ctx:c,stamp,glint,oval,rect}=ctx,f=flight;
+    const x=f.x,y=f.y;
+    for(const item of f.items){
+      const ix=item.x-f.distance,iy=item.y;
+      if(item.used||ix&lt;-35||ix&gt;renderer.w+35)continue;
+      if(item.type===&#x27;letter&#x27;){
+        const v=iy+Math.sin(item.x*.1+t*4)*1.6;
+        c.globalAlpha=.26;oval(ix,v,14,13,&#x27;#fff5b2&#x27;);c.globalAlpha=1;
+        stamp(letter,ix-11,v-11);
+        if(Math.cos(t*3+ix)&gt;.31)glint(ix+9,v-8,2,&#x27;#fffde9&#x27;);
+      }else if(item.type===&#x27;ring&#x27;){
+        stamp(ring,ix-16,iy-25);
+        for(let i=0;i&lt;5;i++){const u=mod(t*36-i*7,28);rect(ix-u,iy+Math.sin(i*42)*12,3,1,&#x27;#a1ffef&#x27;);}
+      }else stamp(cloud,ix-28,iy-18+Math.sin(t*2)*1.25);
+    }
+    if(!f.finished){
+      for(let i=0;i&lt;8;i++){
+        let n=mod(i*4+t*32,34);c.globalAlpha=.8-n/45;
+        oval(x-23-n,y+6+Math.sin(i*5+t)*2-f.vy*n*.002,2+n/7,1+n/8,f.boost?&#x27;#78ffdf&#x27;:&#x27;#fff6df&#x27;);
+      }
+      c.globalAlpha=1;
+    }
+    if(f.boost&gt;0){
+      c.globalAlpha=.36;oval(x,y,38,28,&#x27;#aaffed&#x27;);c.globalAlpha=1;
+      for(let i=0;i&lt;15;i++)rect(mod(i*71-t*289,renderer.w),mod(i*59,360),15,1,&#x27;#c3fff4&#x27;);
+    }
+    c.save();c.translate(round(x),round(y));c.rotate(f.vy*.00138);
+    if(f.hurt&gt;0&amp;&amp;!reduced.matches&amp;&amp;Math.sin(t*26)&gt;.2)c.globalAlpha=.58;
+    stamp(plane(t),-34,-25,.56);c.restore();
+    for(let i=sparks.length-1;i&gt;=0;i--){
+      const s=sparks[i];s.x+=(s.vx-f.speed*.43)*dt;s.y+=s.vy*dt;s.vy+=94*dt;s.life-=dt;
+      if(s.life&lt;=0){sparks.splice(i,1);continue;}
+      c.globalAlpha=Math.min(1,s.life*6);glint(s.x,s.y,round(s.life*3),s.tone);
+    }
+    c.globalAlpha=1;
+  }
+  function advance(dt){
+    for(const event of PostFlight.step(flight,dt,down||heldKeys.size&gt;0)){
+      burst(event);audio.play(event.type,event.combo);
+      if(event.type===&#x27;hit&#x27;)note(&#x27;遇到乌云，稍微慢一点&#x27;,1.3);
+      if(event.type===&#x27;boost&#x27;)note(&#x27;顺风冲刺！&#x27;,1.35);
+      if(event.type===&#x27;finish&#x27;)note(&#x27;平安落地！&#x27;,.8);
+    }
+    if(flight.finished){completed+=dt;if(completed&gt;.82)arrive();}
+    hud();
+  }
+  let last=0;
+  function tick(now){
+    const dt=last?clamp((now-last)/1000,0,.085):0;last=now;
+    if(!document.hidden){
+      if(scene===&#x27;flight&#x27;){animationTime+=dt;advance(dt);}
+      if(!flight&amp;&amp;!reduced.matches)menuTime+=dt;
+      const t=flight?animationTime:menuTime;
+      renderer.paint(ctx,t,flight);
+      if(flight)renderFlight(t,scene===&#x27;flight&#x27;?dt:0);else hero(t);
+    }
+    requestAnimationFrame(tick);
+  }
+  soundState();title();requestAnimationFrame(tick);
+})();
+</pre></details>
+<details><summary>src/islands.js</summary><pre>/* Original scenery: roofs, lights, airmail stations and wind-carved islands. */
+(() =&gt; {
+  &#x27;use strict&#x27;;
+  const {sheet, draw, round, seeded}=Pixel;
+  const ink=&#x27;#332541&#x27;, wine=&#x27;#8d3742&#x27;, deep=&#x27;#432945&#x27;, plum=&#x27;#663650&#x27;, rose=&#x27;#aa5360&#x27;, hot=&#x27;#ed6746&#x27;, peach=&#x27;#ffac59&#x27;, ivory=&#x27;#ffe8ae&#x27;, white=&#x27;#fff7d8&#x27;;
+  const leaf=[&#x27;#262844&#x27;,&#x27;#323452&#x27;,&#x27;#345260&#x27;,&#x27;#54825b&#x27;,&#x27;#9aaf51&#x27;,&#x27;#f5ce60&#x27;];
+  const flowers=[&#x27;#f46b51&#x27;,&#x27;#ffb944&#x27;,&#x27;#fceba4&#x27;,&#x27;#ff9884&#x27;];
+  function pine(d,x,y,h,c=leaf){
+    const {poly:p,rect:r,line:l}=d;
+    r(x-1,y-h*.68,3,h*.68,c[0]);
+    for(let j=0;j&lt;4;j++){
+      const a=y-h+j*h*.165, w=round(h*(.11+j*.032)), b=a+h*.38;
+      p([x,a,x+w,b-3,x+2,b-4,x+4,b,x-w,b-1],c[0]);
+      p([x,a,x+w-1,b-6,x+1,b-8,x+1,b-5,x-w+3,b-5],c[1]);
+      if(w&gt;=5)l(x,a+1,x+w-2,b-7,c[2]);
+    }
+  }
+  function bush(d,x,y,size,rng,c=leaf){
+    const {rect,oval}=d;
+    for(let j=0;j&lt;8;j++){
+      const bx=round(x+rng(-.72,.72)*size),by=round(y-rng(0,.6)*size);
+      const rad=round(rng(.31,.65)*size);
+      oval(bx,by,rad,rad*.86,c[1]);oval(bx,by-2,rad,rad*.75,c[2]);
+      oval(bx+1,by-rad*.48,rad*.78,rad*.4,c[3]);
+      for(let i=0;i&lt;rad*1.6;i++){
+        const h=rng(-.85,.85);
+        rect(bx+h*rad,by-Math.sqrt(1-h*h)*rad+rng(-1,3),rng(1,4),rng(1,3),c[rng()&lt;.78?4:5]);
+      }
+    }
+  }
+  function house(d,x,y,s=1,flip=false){
+    const {ctx,rect:r,poly:p,path:b,line:l,oval:o}=d;
+    ctx.save();ctx.translate(round(x),round(y));ctx.scale(flip?-s:s,s);
+    // timber, plaster, eaves and a glowing round window
+    r(-15,-21,32,21,ink);r(-14,-20,16,19,&#x27;#aa5350&#x27;);r(2,-20,14,19,&#x27;#ffd083&#x27;);
+    p([1,-20,8,-31,16,-20],ivory);
+    for(let i=-17;i&lt;-2;i+=4)r(-14,i,15,1,&#x27;#844355&#x27;);
+    r(-13,-31,6,17,deep);r(-12,-30,3,7,rose);r(-14,-32,8,2,ink);r(-13,-32,6,1,peach);
+    p([-20,-17,-10,-32,9,-32,20,-17,16,-17,8,-27,2,-17],ink);
+    p([-18,-19,-9,-31,8,-31,0,-19],&#x27;#c3443a&#x27;);
+    p([-16,-21,-9,-31,8,-31,1,-21],hot);
+    for(let i=0;i&lt;4;i++)l(-10-2*i,-29+3*i,6-2*i,-29+3*i,&#x27;#b53a3b&#x27;);
+    for(let i=0;i&lt;3;i++)l(-7+6*i,-30,-10+6*i,-25,&#x27;#ff8950&#x27;);
+    b([-9,-31,8,-31,18,-18],peach,2);l(8,-28,1,-18,white);
+    o(8,-20,4,4,deep);o(8,-20,3,3,peach);o(8,-20,2,2,white);r(8,-22,1,5,rose);r(6,-20,5,1,rose);
+    r(-12,-13,9,9,deep);r(-11,-12,7,7,&#x27;#ffac49&#x27;);r(-11,-12,7,3,ivory);r(-8,-12,1,7,plum);r(-11,-9,7,1,plum);
+    r(-13,-5,11,2,ink);r(-13,-5,10,1,peach);
+    r(5,-13,8,13,plum);r(6,-12,6,11,deep);r(7,-11,4,4,&#x27;#ffa345&#x27;);r(7,-11,4,2,white);r(10,-5,1,1,ivory);
+    r(3,-15,13,3,ink);for(let i=0;i&lt;6;i++)r(3+i*2,-15,2,3,i%2?white:hot);
+    r(2,-1,14,2,&#x27;#9e5653&#x27;);r(3,-1,12,1,ivory);
+    ctx.restore();
+
+  }
+  function lighthouse(d,x,y,scale=1){
+    const {ctx,rect:r,poly:p,line:l,oval:o}=d;
+    ctx.save();ctx.translate(round(x),round(y));ctx.scale(scale,scale);
+    p([-12,0,-7,-51,7,-51,12,0],deep);
+    p([-11,0,-6,-50,6,-50,10,0],rose);
+    p([-10,-1,-6,-50,2,-50,4,-1],ivory);
+    p([-10,-1,-6,-50,-3,-50,-5,-1],white);
+    for(let i=0;i&lt;2;i++){
+      const a=-44+i*23,w=6+i*2;
+      p([-w,a,w,a,w+1,a+10,-w-1,a+10],&#x27;#ab3940&#x27;);p([-w,a,1,a,2,a+10,-w-1,a+10],hot);l(-w,a,-w-1,a+9,&#x27;#ff8053&#x27;,2);
+    }
+    for(let i=0;i&lt;3;i++){r(-2,-42+i*11,3,5,deep);r(-2,-42+i*11,1,4,peach);}
+    r(-3,-9,6,9,deep);r(-2,-7,3,7,plum);r(-11,-2,23,2,deep);
+    r(-10,-52,21,3,ink);r(-9,-52,19,1,peach);r(-6,-62,13,10,ink);r(-5,-61,11,9,&#x27;#ff993f&#x27;);r(-5,-61,7,8,&#x27;#ffdf66&#x27;);r(-4,-61,3,8,white);r(1,-61,1,9,deep);
+    r(-10,-57,21,1,plum);for(let i=-10;i&lt;=10;i+=5)r(i,-57,1,6,plum);
+    p([-9,-62,-3,-69,0,-70,3,-69,9,-62],ink);p([-7,-63,0,-70,7,-63],hot);l(-7,-63,-1,-69,peach);
+    r(-9,-63,19,2,deep);r(0,-75,1,6,ink);o(0,-75,1,1,hot);
+    ctx.restore();
+  }
+  function island(seed,w,kind){
+    const rng=seeded(700+seed),im=sheet(w+30,184),d=draw(im);
+    const {poly:p,rect:r,line:l,ctx}=d;
+    ctx.translate(15,100);
+    const h=Math.min(63,w*.53);
+    // Floating basalt shelf. Long hanging columns break up the silhouette.
+    for(let x=0;x&lt;w;){
+      const a=Math.sin(x/w*Math.PI),dx=round(rng(4,11)),dy=round((.6+.4*rng())*a*h+4);
+      const c=rng();
+      p([x,-2,x+dx,-2,x+dx,dy*.76,x+dx/2,dy,x,dy*.87],c&gt;.65?deep:ink);
+      p([x,-1,x+dx*.5,-1,x+dx*.3,dy*.72,x,dy*.9],c&gt;.6?plum:deep);
+      p([x,0,x+dx,0,x+dx*.5,dy*.3,x,dy*.4],c&gt;.67?rose:plum);
+      if(rng()&lt;.3)r(x+1,dy+3,2,3,deep);
+      x+=dx-1;
+    }
+    for(let i=0;i&lt;14;i++){
+      const x=rng(6,w-5),h=rng(8,30);
+      pine(d,x,0,h);
+    }
+    if(kind===&#x27;light&#x27;){
+      lighthouse(d,w*.52,-2);house(d,w*.78,-1,.83,true);
+    }else if(kind===&#x27;port&#x27;){
+      house(d,w*.37,-1,1.55);house(d,w*.65,0,.85);
+      r(w*.8,-43,1,44,deep);p([w*.8+1,-42,w*.8+16,-39,w*.8+1,-35],hot);r(w*.8,-36,8,1,peach);
+    }else if(kind===&#x27;tower&#x27;){
+      lighthouse(d,w*.5,-2,.62);
+    }else if(kind===&#x27;grove&#x27;){
+      for(let i=0;i&lt;6;i++)pine(d,rng(9,w-12),-1,rng(20,52));
+    }else house(d,w*.53,-1,1,true);
+    r(0,-1,w,5,leaf[1]);
+    for(let x=0;x&lt;w;x+=3){
+      const h=round(rng(0,4));r(x,-h,4,h+4,leaf[3]);r(x,-h,4,2,leaf[5]);
+      if(rng()&lt;.23){const y=rng(8,26);l(x,1,x-1,y,leaf[3]);r(x-2,y-3,3,3,leaf[4]);}
+    }
+    for(let i=0;i&lt;9;i++)bush(d,rng(1,w-1),1,rng(2,7),rng);
+    return im;
+  }
+  function coast(side,seed){
+    const im=sheet(240,160),d=draw(im),{rect:r,poly:p,line:l,oval:o,ctx}=d, rng=seeded(400+seed);
+    if(side===&#x27;right&#x27;){ctx.translate(240,0);ctx.scale(-1,1);}
+    function ground(x){return round(83+.28*x+6*Math.sin(x/30)+Math.max(0,x-120)*.2);}
+    // Layered woodland and a bright grassy edge
+    for(let i=0;i&lt;24;i++){const x=rng(0,144);pine(d,x,ground(x),rng(27,85)*(1-x/225),[&#x27;#37304f&#x27;,&#x27;#4c4161&#x27;,&#x27;#8d6264&#x27;]);}
+    for(let i=0;i&lt;17;i++){const x=rng(0,132);bush(d,x,ground(x),rng(10,23),rng);}
+    if(side===&#x27;left&#x27;){
+      house(d,63,ground(63)-2,2);
+      r(110,51,2,ground(110)-51,ink);r(110,51,1,ground(110)-51,peach);
+      o(111,51,2,2,peach);p([112,54,136,59,127,62,132,66,112,65],wine);p([112,54,135,59,126,61,131,64,112,63],hot);r(114,55,3,9,ivory);
+      // Roadside letter box
+      const xx=139,yy=ground(139);
+      r(xx-2,yy-18,5,19,ink);r(xx,yy-17,2,15,rose);r(xx-8,yy-29,18,16,ink);o(xx,yy-29,8,4,ink);
+      r(xx-6,yy-28,14,13,&#x27;#ab3442&#x27;);o(xx,yy-28,7,4,hot);r(xx,yy-28,8,13,hot);r(xx+1,yy-27,6,2,ink);r(xx+2,yy-22,5,3,ivory);
+    }else{
+      lighthouse(d,69,ground(69),1.23);house(d,105,ground(105),1.12,false);
+    }
+    for(let i=0;i&lt;20;i++){
+      const x=rng(0,196),y=ground(x);
+      l(x,y-12,x,y,deep,3);l(x+1,y-12,x+1,y-3,rose);l(x,y-10,x+20,ground(x+20)-10,plum,2);
+    }
+    for(let x=0;x&lt;240;x++){
+      const y=ground(x)+round(rng(-2,2));r(x,y,1,160-y,leaf[0]);r(x,y,1,rng(7,16),leaf[2]);r(x,y,1,rng(3,7),leaf[3]);r(x,y,1,rng(1,4),leaf[5]);
+    }
+    for(let i=0;i&lt;32;i++){
+      const x=rng(0,214);bush(d,x,ground(x)+rng(9,25),rng(7,19),rng);
+    }
+    for(let i=0;i&lt;9;i++){const x=rng(0,36);pine(d,x,ground(x)+8,rng(29,86));}
+    for(let i=0;i&lt;75;i++){
+      const x=rng(0,220),y=ground(x)+rng(5,42),h=rng(5,15),c=flowers[Math.floor(rng(0,flowers.length))];
+      l(x,y,x+3,y-h,leaf[4]);r(x+1,y-6,4,2,leaf[3]);r(x+2,y-h,3,2,c);r(x+3,y-h-1,1,1,ivory);
+    }
+    for(let i=0;i&lt;12;i++){const x=rng(0,134);bush(d,x,166,rng(8,20),rng,[&#x27;#201f39&#x27;,&#x27;#292540&#x27;,&#x27;#322948&#x27;,&#x27;#4e3754&#x27;,&#x27;#644354&#x27;,&#x27;#b56558&#x27;]);}
+    return im;
+  }
+  function terminal(){
+    const a=sheet(652,152),d=draw(a),{rect:r,poly:p,line:l}=d,random=seeded(844);
+    for(let i=0;i&lt;45;i++)pine(d,random(140,650),86,random(19,65));
+    house(d,174,86,2.2);lighthouse(d,257,86);house(d,307,86,1.45);house(d,360,86,.85,true);
+    r(50,43,2,42,deep);p([52,43,78,47,75,52,52,50],hot);r(53,44,6,7,white);r(65,46,4,5,ivory);
+    for(let i=0;i&lt;65;i++)bush(d,random(130,650),88,random(3,11),random);
+    r(2,87,650,65,deep);r(0,86,652,6,&#x27;#f0aa54&#x27;);r(0,86,652,2,ivory);r(4,92,648,2,plum);
+    for(let i=0;i&lt;652;i+=19){l(i+7,95,i+1,105,rose,3);r(i+8,98,2,2,peach);}
+    for(let i=0;i&lt;54;i++)bush(d,random(0,652),133,random(10,30),random);
+    return a;
+  }
+  globalThis.PostIslands={coast, island, terminal};
+})();
+</pre></details>
+<details><summary>src/lettering.js</summary><pre>/* Hand-lettered title, block type and HUD pictograms. */
+(() =&gt; {
+  &#x27;use strict&#x27;;
+  const {draw, sheet, rim} = Pixel;
+  const indigo=&#x27;#302039&#x27;, paper=&#x27;#fff6d6&#x27;;
+  function title() {
+    const ink=sheet(123,28), {ctx,rect,path}=draw(ink);
+    let x=0;
+    const box=(a,b,w,h)=&gt;rect(x+a,b,w,h,&#x27;white&#x27;);
+    const bar=(v,n=3)=&gt;path(v.map((p,i)=&gt;i%2?p:x+p),&#x27;white&#x27;,n);
+    // 晚: little sun, then the curved legs of 免
+    box(0,4,9,3);box(0,5,3,19);box(6,5,3,17);box(1,11,7,3);box(1,19,7,3);
+    bar([15,0,13,4,10,6]);box(15,2,9,3);bar([21,4,17,8]);
+    box(11,8,17,3);box(11,9,3,8);box(25,9,3,8);box(11,15,17,3);
+    bar([18,10,18,15,17,19,15,22,12,24,9,25]);
+    bar([21,17,21,23,22,25,26,25,27,24,27,21]);
+    // 风
+    x=33;box(3,1,20,4);box(3,3,4,14);bar([3,15,2,21,0,24],4);
+    bar([21,2,21,14,22,20,23,23,24,24,25,24,26,21],4);
+    bar([9,8,12,11,15,15,18,20]);bar([17,7,15,12,12,17,8,22]);
+    // 邮
+    x=66;box(0,5,15,3);box(0,7,3,18);box(12,7,3,18);box(1,13,13,3);box(0,21,15,3);box(6,0,3,23);
+    box(17,1,3,27);box(18,1,10,3);bar([25,3,24,7,22,10,25,13,26,16,26,18,24,20,21,20]);
+    // 差
+    x=99;bar([4,0,6,3]);bar([17,0,15,3]);box(1,4,22,3);box(2,9,20,3);
+    box(0,14,24,3);box(10,6,4,10);bar([8,14,6,18,3,21,0,23]);box(8,19,15,3);box(13,20,4,7);box(5,25,19,3);
+    ctx.globalCompositeOperation=&#x27;source-atop&#x27;;
+    rect(0,0,123,28,&#x27;#fff9df&#x27;);rect(0,16,123,8,&#x27;#ffecb3&#x27;);rect(0,24,123,4,&#x27;#ffdb94&#x27;);
+    const mid=rim(ink,&#x27;#c45142&#x27;,0,2);
+    const outlined=rim(mid,indigo,2,1);
+    const final=sheet(outlined.width+16,outlined.height+4);
+    const d=draw(final);
+    d.stamp(outlined,8,0);
+    d.glint(2,8,2,&#x27;#fff7b9&#x27;);d.glint(140,25,2,&#x27;#fff5a7&#x27;);
+    d.glint(7,32,3,&#x27;#fff7cd&#x27;);d.glint(135,3,3,&#x27;#fff9cc&#x27;);
+    return final;
+  }
+  const small={D:[30,17,17,17,17,17,30],U:[17,17,17,17,17,17,14],S:[15,16,16,14,1,1,30],K:[17,18,20,24,20,18,17],P:[30,17,17,30,16,16,16],O:[14,17,17,17,17,17,14],T:[31,4,4,4,4,4,4]};
+  function subtitle() {
+    const im=sheet(105,9),d=draw(im);
+    let x=20;
+    for(const c of &#x27;DUSK POST&#x27;){
+      if(c===&#x27; &#x27;){x+=4;continue;}
+      small[c].forEach((row,i)=&gt;{for(let j=0;j&lt;5;j++)if(row&amp;(16&gt;&gt;j))d.dot(x+j,i+1,paper);});x+=8;
+    }
+    for(let i=0;i&lt;2;i++){
+      d.glint(i?92:12,4,3,&#x27;#ffdc80&#x27;);
+      d.rect(i?98:0,4,7,1,&#x27;#ffecba&#x27;);
+    }
+    return rim(im,&#x27;#563449&#x27;,1,1);
+  }
+  function buttonText(){
+    const im=sheet(72,16),{rect,line,path}=draw(im);
+    const b=(...p)=&gt;rect(...p,indigo),l=(p)=&gt;path(p,indigo,2);
+    // 开 始 飞 行
+    b(1,1,14,2);b(0,7,16,2);b(10,2,2,14);l([4,2,4,10,3,12,1,14]);
+    l([21,0,19,9,23,13]);l([18,4,24,4,23,10,22,12,18,14]);
+    l([28,0,26,5,32,5]);l([31,2,33,6]);b(26,8,8,2);b(26,9,2,7);b(32,9,2,7);b(27,13,6,2);
+    l([38,1,44,1,44,6,45,10,47,13,49,14,51,14,51,12]);l([50,3,46,7,50,10]);
+    l([60,0,56,4]);l([60,5,56,9]);b(59,8,2,8);b(63,1,8,2);b(62,6,10,2);l([67,7,67,14,65,14]);
+    return im;
+  }
+  function icon(name, muted=false) {
+    const im=sheet(20,20),{rect:r,poly:p,line:l,path:b,dot,oval:o,glint}=draw(im);
+    const red=&#x27;#d2423e&#x27;, gold=&#x27;#ffc147&#x27;;
+    switch(name){
+      case &#x27;sound&#x27;:
+        p([2,7,6,7,10,3,11,3,11,17,10,17,6,13,2,13],indigo);
+        if(!muted){b([13,7,14,8,14,11,13,12],indigo,2);b([16,4,18,7,18,12,16,15],indigo,1);}
+        else{l(13,7,17,11,red,2);l(17,7,13,11,red,2);}break;
+      case &#x27;help&#x27;:b([4,6,4,4,6,2,11,2,13,4,13,7,9,10,9,11],indigo,3);r(9,15,3,3,indigo);break;
+      case &#x27;pause&#x27;:r(4,3,4,14,indigo);r(12,3,4,14,indigo);break;
+      case &#x27;close&#x27;:l(4,4,14,14,indigo,3);l(14,4,4,14,indigo,3);break;
+      case &#x27;play&#x27;:p([4,2,6,2,17,9,17,10,6,18,4,18],indigo);break;
+      case &#x27;mail&#x27;: case &#x27;album&#x27;:{
+        if(name===&#x27;album&#x27;){r(4,1,16,14,indigo);r(5,2,14,12,&#x27;#dc674c&#x27;);r(1,4,17,13,indigo);}
+        const c=name===&#x27;mail&#x27;?&#x27;#ffd15c&#x27;:&#x27;#fff4ce&#x27;;
+        r(0,5,19,13,indigo);r(1,6,17,11,c);r(1,15,17,2,&#x27;#efa95a&#x27;);
+        l(1,16,8,10,&#x27;#ba7047&#x27;);l(17,16,10,10,&#x27;#ba7047&#x27;);
+        b([1,6,8,12,10,12,17,6],indigo);b([2,6,9,11,16,6],&#x27;#fffce5&#x27;);
+        o(9,12,2,2,red);r(8,11,2,1,&#x27;#ff9460&#x27;);break;}
+      case &#x27;check&#x27;:b([2,9,7,14,16,4],indigo,3);break;
+      case &#x27;back&#x27;:b([10,4,4,10,10,16],indigo,2);r(5,10,12,2,indigo);break;
+      case &#x27;home&#x27;:p([1,10,10,2,19,10,16,10,16,18,4,18,4,10],indigo);r(8,12,4,6,paper);break;
+      case &#x27;lock&#x27;:o(10,8,5,6,indigo);o(10,8,3,4,&#x27;#fff1ce&#x27;);r(3,8,15,10,indigo);r(9,11,3,4,gold);break;
+      case &#x27;again&#x27;:b([3,9,4,6,7,4,12,4,15,7,15,12,12,15,7,15,5,13],indigo,2);p([0,4,8,10,1,11],indigo);break;
+      case &#x27;star&#x27;:glint(10,10,7,indigo);glint(10,10,6,gold);break;
+    }
+    return im;
+  }
+  function replace(node,im){
+    node.width=im.width; node.height=im.height;
+    draw(node).stamp(im,0,0);
+  }
+  globalThis.PostType={title,subtitle,buttonText,icon,replace};
+})();
+</pre></details>
+<details><summary>src/pixel.js</summary><pre>/* Dusk Post · tiny integer rasterizer. All coordinates are in artwork pixels. */
+(() =&gt; {
+  &#x27;use strict&#x27;;
+  const round = Math.round;
+  const clamp = (v, lo, hi) =&gt; Math.max(lo, Math.min(hi, v));
+  const mod = (x, n) =&gt; ((x % n) + n) % n;
+  function seeded(seed) {
+    let s = seed | 0;
+    return (lo = 0, hi = 1) =&gt; {
+      s = (Math.imul(1664525, s) + 1013904223) &gt;&gt;&gt; 0;
+      return lo + s / 4294967296 * (hi - lo);
+    };
+  }
+  function mix(a, b, t) {
+    const v = parseInt(a.slice(1), 16), q = parseInt(b.slice(1), 16);
+    const ch = (n) =&gt; round(((v &gt;&gt; n) &amp; 255) * (1-t) + ((q &gt;&gt; n) &amp; 255) * t);
+    return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+  }
+  function sheet(w, h) {
+    const c = document.createElement(&#x27;canvas&#x27;);
+    c.width = round(w); c.height = round(h);
+    c.getContext(&#x27;2d&#x27;).imageSmoothingEnabled = false;
+    return c;
+  }
+  function draw(canvas) {
+    const ctx = canvas.getContext(&#x27;2d&#x27;);
+    ctx.imageSmoothingEnabled = false;
+    function rect(x, y, w, h, ink) {
+      ctx.fillStyle = ink;
+      ctx.fillRect(round(x),round(y),round(w),round(h));
+    }
+    function dot(x,y,ink) { rect(x,y,1,1,ink); }
+    function line(x0,y0,x1,y1,ink,weight=1) {
+      x0=round(x0);x1=round(x1);y0=round(y0);y1=round(y1);
+      const dx = Math.abs(x1-x0), sx = x0&lt;x1 ? 1 : -1;
+      const dy = -Math.abs(y1-y0), sy = y0&lt;y1 ? 1 : -1;
+      let err = dx+dy;
+      for (;;) {
+        rect(x0,y0,weight,weight,ink);
+        if(x0===x1 &amp;&amp; y0===y1) break;
+        const e=2*err;
+        if(e&gt;=dy){err+=dy;x0+=sx;}
+        if(e&lt;=dx){err+=dx;y0+=sy;}
+      }
+    }
+    function path(coords, ink, weight=1) {
+      for(let i=2; i&lt;coords.length;i+=2)
+        line(coords[i-2],coords[i-1],coords[i],coords[i+1],ink,weight);
+    }
+    // Scanline fill keeps every edge hard even when a sprite is enlarged.
+    function poly(v, ink) {
+      let lo=Infinity, hi=-Infinity;
+      for(let i=1;i&lt;v.length;i+=2){lo=Math.min(lo,v[i]);hi=Math.max(hi,v[i]);}
+      for(let y=Math.floor(lo); y&lt;=hi; ++y) {
+        const xs=[];
+        for(let i=0,j=v.length-2;i&lt;v.length;j=i,i+=2) {
+          const a=v[i+1], b=v[j+1];
+          if((a&gt;y)!==(b&gt;y)) xs.push(round(v[i]+(y-a)*(v[j]-v[i])/(b-a)));
+        }
+        xs.sort((a,b)=&gt;a-b);
+        for(let i=0;i&lt;xs.length-1;i+=2)rect(xs[i],y,xs[i+1]-xs[i]+1,1,ink);
+      }
+    }
+    function oval(x,y,rx,ry,ink) {
+      rx=round(rx);ry=round(ry);
+      if(ry&lt;=0){rect(x-rx,y,2*rx+1,1,ink);return;}
+      for(let j=-ry;j&lt;=ry;j++) {
+        const r=round(rx*Math.sqrt(1-j*j/(ry*ry)));
+        rect(x-r,y+j,2*r+1,1,ink);
+      }
+    }
+    function stamp(img,x,y,s=1) {ctx.drawImage(img,round(x),round(y),round(s*img.width),round(s*img.height));}
+    function glint(x,y,r,ink) {
+      rect(x-r,y,2*r+1,1,ink);rect(x,y-r,1,2*r+1,ink);
+      if(r&gt;2)rect(x-1,y-1,3,3,ink);
+    }
+    return {ctx,rect,dot,line,path,poly,oval,stamp,glint};
+  }
+  function rim(image, ink, size=1, drop=0) {
+    const out=sheet(image.width+size*2,image.height+size*2+drop);
+    const {ctx,stamp,rect}=draw(out);
+    for(let y=-size;y&lt;=size+drop;y++)for(let x=-size;x&lt;=size;x++) {
+      if(Math.abs(x)+Math.max(0,Math.abs(y-drop/2)-drop/2)&lt;=size+.5) stamp(image,size+x,size+y);
+    }
+    ctx.globalCompositeOperation=&#x27;source-in&#x27;;
+    rect(0,0,out.width,out.height,ink);
+    ctx.globalCompositeOperation=&#x27;source-over&#x27;;stamp(image,size,size);
+    return out;
+  }
+  globalThis.Pixel = {round, clamp, mod, seeded, mix, sheet, draw, rim};
+})();
+</pre></details>
+<details><summary>src/sprites.js</summary><pre>/* The post plane and its passenger, drawn one layer at a time. */
+(() =&gt; {
+  &#x27;use strict&#x27;;
+  const {sheet,draw,rim,round}=Pixel;
+  const ink=&#x27;#311f38&#x27;, wine=&#x27;#732c43&#x27;, rust=&#x27;#a73238&#x27;, red=&#x27;#e74034&#x27;, orange=&#x27;#ff7042&#x27;, sun=&#x27;#ffba5e&#x27;;
+  const snow=&#x27;#fff7dc&#x27;, shade=&#x27;#ecc1a2&#x27;, deep=&#x27;#343053&#x27;, slate=&#x27;#63557a&#x27;, light=&#x27;#c4b7b2&#x27;;
+  function aeroplane(frame, blink) {
+    const im=sheet(128,88),{poly:p,rect:r,path:b,line:l,oval:o,dot,ctx}=draw(im);
+    const wave=Math.sin(frame*Math.PI/4);
+    // Far airfoil, wheel and struts
+    p([74,53,94,41,105,41,106,44,97,56],ink);
+    p([80,51,95,43,104,43,93,52],orange);l(93,45,103,45,red,2);
+    l(87,64,93,75,ink,3);o(95,75,5,6,ink);o(96,75,3,4,deep);o(97,74,1,2,light);
+    // A long ribbon with a swallowtail end
+    const t=round(3*wave),t2=round(2*Math.cos(frame*Math.PI/4));
+    p([56,34,45,34,35,29+t2,27,28+t2,14,31+t,7,29+t,10,34+t,6,37+t,15,39+t,28,36+t2,34,37+t2,44,42,56,43],ink);
+    p([55,36,44,36,34,31+t2,27,30+t2,14,33+t,10,32+t,12,35+t,9,36+t,15,37+t,28,34+t2,34,35+t2,44,40,55,41],red);
+    b([15,33+t,29,30+t2,34,31+t2,43,36,52,37],orange);
+    b([26,34+t2,34,34+t2,43,39,50,40],rust);
+    // Tailplane
+    p([20,53,15,40,17,38,25,38,28,40,37,50,44,52],ink);
+    p([21,51,17,41,18,40,24,40,34,51],red);r(19,41,6,2,orange);
+    p([19,45,28,45,30,47,20,47],snow);
+    // The rabbit&#x27;s ears and small, turned-up aviator cap
+    p([56,24,43,15,38,10,37,5,39,3,46,3,54,7,63,16],ink);
+    p([55,21,43,13,40,9,39,6,40,5,46,5,53,9,62,18],snow);
+    p([57,20,43,9,43,8,48,8,58,16],&#x27;#ff987b&#x27;);
+    p([61,16,51,6,51,2,53,0,58,0,62,3,68,14],ink);
+    p([63,15,53,6,53,3,54,2,57,2,61,5,66,14],snow);
+    l(56,5,63,13,&#x27;#f39882&#x27;,2);
+    o(63,28,17,16,ink);o(63,28,15,14,&#x27;#a65133&#x27;);
+    p([53,18,58,15,66,15,75,20,69,22,63,18,57,19],&#x27;#e99549&#x27;);
+    // Cream cheeks, pink blush and mouth
+    o(70,31,13,12,ink);o(74,34,11,9,ink);o(69,32,13,10,snow);o(75,34,8,7,snow);
+    p([58,30,65,27,63,36,67,39,77,40,74,42,64,42,58,38],shade);
+    r(67,34,5,2,&#x27;#ff9c87&#x27;);r(68,33,3,1,&#x27;#ffb28d&#x27;);
+    if(blink)b([72,31,74,30,76,31],ink);else{r(73,28,3,5,ink);dot(73,28,snow);}
+    b([80,33,81,33,80,34,80,35,78,36,77,35],ink);dot(81,35,ink);
+    // Leather earpiece, strap and brass goggles
+    o(57,31,7,8,ink);o(57,31,5,6,&#x27;#8a4732&#x27;);o(58,30,4,4,&#x27;#d88742&#x27;);o(58,30,2,2,&#x27;#743537&#x27;);r(57,28,3,1,sun);
+    l(49,24,67,19,ink,4);l(49,25,67,20,&#x27;#ed9943&#x27;,2);
+    o(77,19,6,7,ink);o(77,18,5,5,&#x27;#fca748&#x27;);o(78,18,3,4,&#x27;#396883&#x27;);b([78,15,79,16,79,18],&#x27;#b0f9f2&#x27;);
+    o(67,19,8,8,ink);o(67,19,7,6,&#x27;#f7a442&#x27;);o(67,19,5,5,ink);o(67,19,4,4,&#x27;#42839a&#x27;);
+    p([63,18,65,16,70,16,66,21,63,21],&#x27;#80d7d3&#x27;);l(64,18,66,16,&#x27;#feffdc&#x27;,2);dot(67,21,snow);
+    // Scarf knot and jacket
+    o(63,43,14,5,ink);o(63,43,12,3,red);b([53,42,59,43,68,43,74,42],orange);
+    o(51,40,4,4,ink);o(51,40,3,2,red);o(65,49,13,5,&#x27;#945239&#x27;);
+    // Cockpit glass
+    p([79,48,79,38,81,36,85,36,90,42,92,52],ink);
+    p([81,47,81,39,83,38,85,39,89,47],&#x27;#71bfd1&#x27;);l(82,40,84,39,snow);l(82,43,85,41,&#x27;#c8f8e1&#x27;);
+    // Fuselage, bright cowling and stripe
+    p([17,51,34,49,46,47,63,47,77,47,84,44,96,44,101,46,106,53,106,62,101,69,91,72,74,73,53,68,35,62,20,58],ink);
+    p([19,52,46,49,77,49,85,46,96,46,100,48,104,53,104,61,100,67,91,70,74,71,54,66,36,60,21,56],rust);
+    p([20,52,47,49,77,49,85,46,96,46,100,48,102,55,97,63,87,66,71,67,52,63,22,56],red);
+    p([28,52,47,49,77,49,85,46,95,46,96,49,83,51,73,53,41,53],orange);
+    r(84,47,11,1,sun);r(45,50,8,1,sun);
+    p([27,54,57,55,80,56,93,54,93,57,80,60,57,58,32,56],snow);
+    // Airmail insignia
+    r(57,52,14,10,wine);r(58,53,12,8,&#x27;#ffeac3&#x27;);b([58,53,63,57,64,57,69,53],rust);l(58,60,62,57,&#x27;#de9463&#x27;);l(65,57,69,60,&#x27;#de9463&#x27;);
+    p([5,54,8,52,24,51,30,54,22,57,7,57],ink);r(8,54,15,2,red);r(10,53,11,1,orange);
+    o(73,48,5,3,ink);o(73,47,4,2,snow);r(73,47,1,2,shade);
+    // Motor housing
+    p([92,45,98,45,104,49,107,56,105,64,100,69,91,71,94,65,95,53],ink);
+    p([95,46,99,47,103,51,105,56,103,64,99,68,94,69,97,61,97,53],deep);
+    p([96,47,99,48,102,51,104,57,98,56],slate);l(97,48,100,50,light);
+    b([91,46,93,52,93,62,91,68],&#x27;#ffbd4a&#x27;,2);b([90,46,92,52,92,60],&#x27;#fff29a&#x27;);
+    for(let i=0;i&lt;3;i++){r(79+4*i,52,2,3,wine);r(79+4*i,52,2,1,ink);}
+    // Near landing gear
+    l(75,69,77,78,ink,3);l(86,70,79,78,ink,2);o(78,79,6,6,ink);o(79,79,4,4,slate);o(79,79,3,3,deep);o(79,79,2,2,light);r(78,78,2,1,snow);
+    // Forward wing, white band
+    p([22,70,47,62,62,60,75,60,78,63,68,67,41,74,23,74,20,72],ink);
+    p([24,70,51,63,61,62,74,62,65,66,42,72,24,72],red);
+    b([26,70,51,63,62,62,73,62],orange,2);b([30,69,54,63,61,62],sun);
+    p([35,68,41,66,48,70,42,72],snow);r(23,71,15,1,orange);
+    // Propeller and hub
+    const f=frame%4, q=[21,15,5,16][f], u=[-2,2,5,-4][f];
+    ctx.globalAlpha=.32;o(109,57,4,22,&#x27;#ffefbf&#x27;);ctx.globalAlpha=1;
+    for(const s of [-1,1]){
+      const x=108+s*u,y=56+s*q;
+      l(108,56,x,y,ink,3);l(109,56,x+1,y,slate,1);r(x,y,3,3,sun);r(x,y,3,1,snow);
+    }
+    o(109,57,5,4,ink);o(110,57,3,3,&#x27;#ff9b36&#x27;);r(109,55,3,2,&#x27;#ffed98&#x27;);
+    return im;
+  }
+  const planeFrames=new Map();
+  function plane(t){
+    const i=Math.floor(t*16)%8, shut=(t%4.3&gt;4.16), k=i+8*shut;
+    if(!planeFrames.has(k)) planeFrames.set(k,aeroplane(i,shut));
+    return planeFrames.get(k);
+  }
+  function storm(){
+    const a=sheet(54,34),{oval:o,rect:r,poly:p,line:l}=draw(a);
+    const c=&#x27;#4a447f&#x27;;
+    o(11,18,9,8,c);o(25,12,13,11,c);o(38,14,8,8,c);o(44,20,8,6,c);r(10,15,35,12,c);
+    o(12,16,9,6,&#x27;#756bb4&#x27;);o(25,10,11,8,&#x27;#756bb4&#x27;);o(38,14,7,6,&#x27;#756bb4&#x27;);o(44,19,6,4,&#x27;#756bb4&#x27;);
+    o(25,14,13,8,c);o(37,18,6,5,c);l(18,6,23,3,&#x27;#b598d7&#x27;,2);r(24,3,5,1,&#x27;#e0b8e2&#x27;);
+    l(17,14,21,16,&#x27;#fff4dd&#x27;,2);l(34,14,30,16,&#x27;#fff4dd&#x27;,2);r(20,17,2,2,&#x27;#ffd99b&#x27;);r(31,17,2,2,&#x27;#ffd99b&#x27;);
+    p([25,22,32,22,28,26,32,26,22,34,25,28,21,28],&#x27;#ffbe41&#x27;);l(26,23,23,27,&#x27;#fff9b8&#x27;);
+    return rim(a,&#x27;#322440&#x27;);
+  }
+  function windGate(){
+    const a=sheet(32,50),{oval:o,ctx,poly:p,glint:g}=draw(a);
+    o(16,25,14,24,&#x27;#22647e&#x27;);o(16,25,13,23,&#x27;#59fcdd&#x27;);o(16,25,11,21,&#x27;#fffdd4&#x27;);
+    ctx.globalCompositeOperation=&#x27;destination-out&#x27;;o(16,25,10,20,&#x27;#ffffff&#x27;);ctx.globalCompositeOperation=&#x27;source-over&#x27;;
+    for(let i of [7,14]){p([i,17,i+3,17,i+10,25,i+3,33,i,33,i+6,25],&#x27;#217b89&#x27;);p([i,18,i+2,18,i+8,25,i+2,31,i,31,i+5,25],&#x27;#89ffdf&#x27;);}
+    g(4,14,3,snow);g(27,37,2,snow);return a;
+  }
+  const letter=rim(PostType.icon(&#x27;mail&#x27;),&#x27;#ffdd67&#x27;,1);
+  globalThis.PostSprites={plane,letter,cloud:storm(),ring:windGate()};
+})();
+</pre></details>
+<details><summary>src/world.js</summary><pre>/* Palette studies for the five mail routes. The landscape is cached in
+   independent layers so only the moving shapes are painted during play. */
+(() =&gt; {
+  &#x27;use strict&#x27;;
+  const {draw,sheet,round,mod,clamp,seeded,mix}=Pixel;
+  const palettes=[
+    { sky:[&#x27;#5484c8&#x27;,&#x27;#91b8de&#x27;,&#x27;#ffac99&#x27;,&#x27;#ffd17c&#x27;,&#x27;#ffdc86&#x27;], cloud:[&#x27;#a978a1&#x27;,&#x27;#dd8392&#x27;,&#x27;#fc9a83&#x27;,&#x27;#ffbf8c&#x27;,&#x27;#ffe4ab&#x27;],sea:[&#x27;#ed8f75&#x27;,&#x27;#755691&#x27;,&#x27;#443d75&#x27;], ridge:[&#x27;#e78c75&#x27;,&#x27;#bd6773&#x27;,&#x27;#814e72&#x27;,&#x27;#513758&#x27;],sun:&#x27;#fffaca&#x27;,shade:&#x27;#fcac68&#x27;},
+    { sky:[&#x27;#257eb3&#x27;,&#x27;#5ec5d3&#x27;,&#x27;#89e4ce&#x27;,&#x27;#ffe1a6&#x27;,&#x27;#ffeab3&#x27;], cloud:[&#x27;#508fba&#x27;,&#x27;#70bdcd&#x27;,&#x27;#a9e2df&#x27;,&#x27;#fff0c6&#x27;,&#x27;#fffce6&#x27;],sea:[&#x27;#57b9b1&#x27;,&#x27;#2e96ae&#x27;,&#x27;#175f88&#x27;], ridge:[&#x27;#85b8ac&#x27;,&#x27;#388d97&#x27;,&#x27;#366689&#x27;,&#x27;#273a63&#x27;],sun:&#x27;#fffbe3&#x27;,shade:&#x27;#dfcd8b&#x27;},
+    { sky:[&#x27;#624d9b&#x27;,&#x27;#b577b2&#x27;,&#x27;#f78694&#x27;,&#x27;#ffa979&#x27;,&#x27;#ffd495&#x27;], cloud:[&#x27;#664b8b&#x27;,&#x27;#945589&#x27;,&#x27;#e47586&#x27;,&#x27;#ff9a7e&#x27;,&#x27;#ffd08f&#x27;],sea:[&#x27;#c56587&#x27;,&#x27;#694480&#x27;,&#x27;#342c5c&#x27;], ridge:[&#x27;#d47a88&#x27;,&#x27;#a2507a&#x27;,&#x27;#783e6c&#x27;,&#x27;#483259&#x27;],sun:&#x27;#fff4bb&#x27;,shade:&#x27;#fa825d&#x27;},
+    { sky:[&#x27;#14173e&#x27;,&#x27;#393776&#x27;,&#x27;#6255a2&#x27;,&#x27;#9c73b4&#x27;,&#x27;#ef94a3&#x27;],cloud:[&#x27;#2c285e&#x27;,&#x27;#40377c&#x27;,&#x27;#634c94&#x27;,&#x27;#846aa7&#x27;,&#x27;#be91cb&#x27;],sea:[&#x27;#745899&#x27;,&#x27;#303067&#x27;,&#x27;#191938&#x27;],ridge:[&#x27;#855a9e&#x27;,&#x27;#5b4584&#x27;,&#x27;#363467&#x27;,&#x27;#241f47&#x27;],sun:&#x27;#fff4dc&#x27;,shade:&#x27;#aec3ff&#x27;},
+    { sky:[&#x27;#4363a3&#x27;,&#x27;#979ddd&#x27;,&#x27;#f0a9c0&#x27;,&#x27;#ffcc8b&#x27;,&#x27;#fff4bb&#x27;],cloud:[&#x27;#76649a&#x27;,&#x27;#bb80a2&#x27;,&#x27;#ee9c9f&#x27;,&#x27;#ffd399&#x27;,&#x27;#fff5c4&#x27;],sea:[&#x27;#e88483&#x27;,&#x27;#5e608d&#x27;,&#x27;#303769&#x27;],ridge:[&#x27;#b77e94&#x27;,&#x27;#8d608d&#x27;,&#x27;#56477c&#x27;,&#x27;#2d2d56&#x27;],sun:&#x27;#fffacc&#x27;,shade:&#x27;#ffc26d&#x27;}
+  ];
+  function gradient(d,y0,y1,colors,w){
+    for(let y=y0;y&lt;y1;y++){
+      const v=(colors.length-1)*(y-y0)/(y1-y0),i=Math.floor(v);
+      d.rect(0,y,w,1,mix(colors[i],colors[i+1],v-i));
+    }
+  }
+  // Eroded, sunlit edges on a cluster of cumulus clouds.
+  function cloud(d,rng,x,y,w,h,pal,side=1){
+    const {oval,rect,ctx}=d;
+    ctx.save();ctx.translate(round(x),round(y));ctx.scale(side,1);
+    const parts=[];
+    for(let i=0;i&lt;32;i++){
+      const tx=rng(-.5,.5),ty=Math.pow(1-Math.abs(tx)*1.98,1.28);
+      const ry=h*(.12+rng(.07,.26)*ty),rx=ry*rng(.9,2.25);
+      const cy=-rng(.1,.78)*h*ty;
+      parts.push([round(tx*w),round(cy),round(rx),round(ry)]);
+    }
+    parts.push([-w*.06,-h*.54,h*.41,h*.48],[w*.08,-h*.39,h*.38,h*.31]);
+    for(const [a,b,rx,ry] of parts)oval(a,b,rx,ry,pal[4]);
+    for(const [a,b,rx,ry] of parts)oval(a-2,b+Math.max(1,h*.045),rx,ry,pal[3]);
+    for(const [a,b,rx,ry] of parts){
+      const v=round(Math.max(2,ry*.32));oval(a-v,b+v,rx,ry*.92,pal[2]);
+    }
+    for(let i=0;i&lt;21;i++){
+      const tx=rng(-.48,.48),u=1-Math.abs(tx)*2,k=rng(.11,.34),v=h*k*u;
+      oval(tx*w,-v*.47,v*1.9+4,v+1,pal[1]);
+    }
+    for(let i=0;i&lt;24;i++){
+      const tx=rng(-.45,.45),v=h*rng(.06,.2)*(1-Math.abs(tx));
+      oval(tx*w,v*.2,v*1.8+5,v,pal[0]);
+    }
+    for(let i=0;i&lt;38;i++){
+      const a=rng(-.57,.57),v=rng(.04,.24)*h;
+      rect(a*w,v,rng(4,w*.17),rng(1,3),pal[rng()&lt;.5?1:0]);
+    }
+    ctx.restore();
+  }
+  function sky(w,p,route,menu){
+    const c=sheet(w,360),d=draw(c),{ctx,rect,oval,dot,glint}=d, rng=seeded(867+route);
+    const portrait=w&lt;380, horizon=256;
+    const sx=round(w*(portrait?.75:.758)),sy=route===3?104:menu?portrait?209:201:180;
+    const radius=round(Math.min(38,w*.108)*(route===3?.67:1));
+    gradient(d,0,horizon,p.sky,w);
+    const halo=ctx.createRadialGradient(sx,sy,radius*.65,sx,sy,178);
+    halo.addColorStop(0,p.sun+&#x27;cd&#x27;);halo.addColorStop(.31,p.shade+&#x27;7d&#x27;);halo.addColorStop(1,p.shade+&#x27;00&#x27;);
+    rect(0,0,w,256,halo);
+    for(let i=0;i&lt;w*(route===3?.62:.093);i++){
+      const x=rng(0,w),y=rng(2,route===3?204:115);
+      ctx.globalAlpha=rng(.25,.88);if(i%12===0)glint(x,y,1,p.sun);else dot(x,y,p.sun);
+    }
+    ctx.globalAlpha=1;
+    for(let i=0;i&lt;39;i++){
+      const y=rng(55,249),x=rng(-12,w+7);
+      ctx.globalAlpha=rng(.12,.35);rect(x,y,rng(4,49),rng(1,3),p.cloud[4]);
+      rect(x+rng(-16,16),y+3,rng(3,28),1,p.cloud[4]);
+    }
+    ctx.globalAlpha=.2;oval(sx,sy,radius+5,radius+5,p.sun);ctx.globalAlpha=1;
+    if(route===3){
+      const moon=sheet(radius*2+1,radius*2+1),m=draw(moon);
+      m.oval(radius,radius,radius,radius,p.sun);
+      m.ctx.globalCompositeOperation=&#x27;destination-out&#x27;;
+      m.oval(radius-8,radius-5,radius-3,radius-3,p.sun);
+      d.stamp(moon,sx-radius,sy-radius);
+    }
+    else {
+      oval(sx,sy,radius,radius,p.sun);
+      for(let i=0;i&lt;6;i++){
+        ctx.globalAlpha=.23+i*.075;rect(sx-radius,sy+radius*(.22+i*.135),radius*2,1+(i&gt;2),p.sky[3]);
+      }
+    }
+    ctx.globalAlpha=1;
+    gradient(d,horizon,360,p.sea,w);
+    for(let y=horizon; y&lt;360;y++){
+      const delta=12+(y-horizon)*.55;
+      ctx.globalAlpha=.36;
+      rect(sx-delta+rng(-6,6),y,delta*2,1,p.shade);
+      for(let j=0;j&lt;w/30;j++){
+        const x=rng(-30,w),l=rng(1,17);
+        ctx.globalAlpha=rng(.09,.44);rect(x,y,l,1,p.sea[rng()&lt;.55?2:0]);
+      }
+      ctx.globalAlpha=rng(.37,.98);rect(sx-delta+rng(-8,delta*1.7),y,rng(5,delta),1,p.sun);
+    }
+    ctx.globalAlpha=1;
+    return {c,sx,sy};
+  }
+  function banks(w,p,route,menu){
+    // Keep the ends of each cloud intact as the camera moves. The longest
+    // route scrolls the sky by 166 pixels; the title sways by only four.
+    const c=sheet(w+(menu?10:200),360),d=draw(c),rng=seeded(6061+route),pal=p.cloud;
+    if(menu)d.ctx.translate(5,0);
+    const size=Math.min(1.4,w/560);
+    // Three staggered banks leave a quiet patch of sky behind the title.
+    const specs=[[-.05,112,198,78],[.07,197,186,54],[.31,248,223,35],[.48,231,132,36],[.57,222,132,19],[.99,176,190,66],[1,65,149,66],[.88,79,115,17],[.1,71,116,16]];
+    if(!menu)specs.push([.38,95,158,30],[.66,146,120,19]);
+    for(const [u,v,b,h] of specs){
+      cloud(d,rng,u*w,v+4*route-6,b*size,h*(.53+.47*size),pal,u&lt;.52?1:-1);
+    }
+    if(!menu){
+      cloud(d,rng,w+108,105,157,32,pal,-1);
+      cloud(d,rng,w+161,207,204,66,pal,-1);
+      cloud(d,rng,w+68,237,130,37,pal,-1);
+    }
+    for(let i=0;i&lt;23;i++){
+      const x=rng(-80,w),y=rng(177,248),l=rng(8,69);
+      d.ctx.globalAlpha=rng(.25,.7);d.rect(x,y,l,1,pal[3]);d.rect(x+rng(1,15),y+2,l*.73,1,pal[4]);
+    }
+    d.ctx.globalAlpha=1;
+    return c;
+  }
+  function mountains(w,p,layer,seed){
+    const c=sheet(w,360),d=draw(c),rng=seeded(601*layer+seed+73);
+    const y=260+layer*13,heights=[];
+    const nx=Math.round(w/24),values=Array.from({length:nx},()=&gt;rng(.05,1));
+    let rough=0;
+    for(let x=0;x&lt;w;x++){
+      const n=x/w,k=n*nx,i=Math.floor(k),frac=k-i;
+      const ridge=values[i]*(1-frac)+values[(i+1)%nx]*frac;
+      rough=rough*.77+rng(-1.4,1.4);
+      const mask=clamp((Math.abs(n-.732)-.039)*8,0,1);
+      const peak=(.22+ridge*.46+.15*Math.sin(18*n+3*layer)+.12*Math.cos(48*n+seed))*(1+.32*Math.cos(6.28*n));
+      const h=round(Math.max(0,(65-layer*5)*peak*mask+rough));heights.push(h);
+      const color=p.ridge[layer];
+      d.rect(x,y-h,1,h,color);
+      if(h&gt;3&amp;&amp;x%3!==0)d.rect(x,y-h,1,rng(1,4),color);
+      if(layer&gt;0 &amp;&amp; h&gt;11 &amp;&amp; rng()&lt;.27){
+        const hh=round(rng(2,7));d.rect(x,y-h-hh,1,hh,color);d.rect(x-1,y-h-hh+3,3,hh-1,color);
+      }
+      if(h&gt;6){d.ctx.globalAlpha=.3;d.rect(x,y,1,h*rng(.11,.3),color);d.ctx.globalAlpha=1;}
+    }
+    for(let i=0;i&lt;w*.24;i++){
+      const x=Math.floor(rng(0,w)),h=heights[x];
+      if(h&lt;7)continue;
+      const yy=round(y-rng(2,h*.65));
+      d.ctx.globalAlpha=rng(.26,.81);d.rect(x,yy,rng(1,3),1,p.cloud[4]);
+      if(layer===2&amp;&amp;i%2===0)d.rect(x,y+rng(3,10),rng(2,4),1,p.cloud[2]);
+    }
+    d.ctx.globalAlpha=1;
+    return c;
+  }
+  function cache(w,route,menu){
+    const p=palettes[route],base=sky(w,p,route,menu),clouds=banks(w,p,route,menu);
+    const hills=[0,1,2].map(i=&gt;mountains(w,p,i,route+1));
+    const rng=seeded(324),twinkles=Array.from({length:round(w/14)},()=&gt;[rng(6,w),rng(8,155),rng(0,7)]);
+    const waves=Array.from({length:50},()=&gt;[rng(-1,1),rng(258,360),rng(0,7)]);
+    const assets={light:PostIslands.island(52,98,&#x27;light&#x27;),grove:PostIslands.island(41,64,&#x27;grove&#x27;),tiny:PostIslands.island(24,52,&#x27;house&#x27;),port:PostIslands.island(304,131,&#x27;port&#x27;),tower:PostIslands.island(125,66,&#x27;tower&#x27;)};
+    const left=menu?PostIslands.coast(&#x27;left&#x27;,4):null,right=menu?PostIslands.coast(&#x27;right&#x27;,3):null;
+    const pad=menu?null:PostIslands.terminal();
+    // Repeating layers support arbitrarily long flights on a narrow screen.
+    function track(d,img,x){
+      x=round(mod(x,w));d.stamp(img,-x,0);if(x)d.stamp(img,w-x,0);
+    }
+    function land(d,key,x,y,z,t,opacity=1){
+      const img=assets[key];
+      if(x&lt;-img.width*z||x&gt;w+img.width*z)return;
+      d.ctx.globalAlpha=opacity;
+      d.stamp(img,x-img.width*z/2,y-100*z,z);
+      if(key===&#x27;light&#x27;||key===&#x27;tower&#x27;){
+        const u=x+(key===&#x27;light&#x27;?1:0),v=y-(key===&#x27;light&#x27;?57:35)*z;
+        d.ctx.globalAlpha=opacity*(.64+.3*Math.sin(t*1.9));d.glint(u,v,round(4*z),&#x27;#fffecb&#x27;);
+      }
+      d.ctx.globalAlpha=1;
+    }
+    function paint(d,t,flight=null){
+      const {ctx,stamp,glint,rect,line}=d,dist=flight?.distance||0;
+      stamp(base.c,0,0);
+      for(const [x,y,a] of twinkles){
+        const k=Math.sin(t*1.6+a);if(k&lt;.38)continue;
+        ctx.globalAlpha=k*.87;glint(x,y,k&gt;.91?2:1,p.sun);
+      }
+      ctx.globalAlpha=1;
+      stamp(clouds,menu?Math.sin(t*.16)*4-5:-dist*.036,0);
+      for(const [xx,yy,a] of waves){
+        const k=.48+.46*Math.sin(t*2.5+a);ctx.globalAlpha=k;
+        rect(base.sx+xx*(2+yy-217)+Math.sin(t+a)*3,yy,round(k*8),1,p.sun);
+      }
+      ctx.globalAlpha=1;
+      for(let i=0;i&lt;3;i++)track(d,hills[i],dist*[.065,.12,.19][i]);
+      for(let i=0;i&lt;5;i++){
+        const x=w*.59+Math.sin(t*.17+i*.14)*14+(i-2)*10,y=192+Math.abs(i-2)*5+Math.cos(i+t)*2;
+        const j=Math.sin(t*4+i*2)&gt;0?1:-1;line(x-2,y-j,x,y,p.ridge[2]);line(x,y,x+2,y-j,p.ridge[2]);
+      }
+      if(menu){
+        const s=Math.min(1,w/505);
+        land(d,&#x27;tower&#x27;,w*.492,248+Math.cos(t)*1.6,.53*s,t,.78);
+        land(d,&#x27;grove&#x27;,w*.135,197+Math.cos(t+.9)*2,.45*s,t,.71);
+        land(d,&#x27;tiny&#x27;,w*.87,126+Math.sin(t*.7)*2,.55*s,t,.82);
+        land(d,&#x27;grove&#x27;,w*.8,156+Math.cos(t+.8)*1.4,.32*s,t,.61);
+        land(d,&#x27;light&#x27;,w*(w&lt;380?.83:.61),268+Math.sin(t*.84)*2,.86*s,t);
+        const sc=clamp(w/620,.48,1.26);
+        stamp(left,-26*sc,360-160*sc,sc);stamp(right,w-212*sc,360-160*sc,sc);
+        const hx=w-212*sc+(240-69)*sc,hy=360-160*sc+round(83+.28*69+6*Math.sin(69/30)-57*1.23)*sc;
+        ctx.globalAlpha=.74+.22*Math.cos(t*2);glint(hx,hy,3,p.sun);ctx.globalAlpha=1;
+        for(let i=0;i&lt;6;i++){
+          const y=mod(t*7+i*6,38);ctx.globalAlpha=(1-y/38)*.58;
+          d.oval(14*sc-y*.56+Math.sin(i+t)*1.6,360-(122+y)*sc,2+y*.11,2+y*.09,p.cloud[4]);
+        }
+        ctx.globalAlpha=1;
+      }else{
+        const sets=[[&#x27;grove&#x27;,53,190,.55],[&#x27;port&#x27;,261,224,.76],[&#x27;tiny&#x27;,459,123,.6],[&#x27;light&#x27;,626,253,.91],[&#x27;grove&#x27;,830,160,.81],[&#x27;tower&#x27;,941,199,.65]];
+        for(let i=0;i&lt;sets.length;i++){
+          const [key,x,y,z]=sets[i];
+          for(let xx=mod(x+route*162-dist*.34+120,1080)-120;xx&lt;w+100;xx+=1080) land(d,key,xx,y+Math.sin(i+t*.84)*2,z,t,.68);
+        }
+        if(route&gt;0){ctx.globalAlpha=[0,.09,.15,.19,.13][route];rect(0,0,w,360,p.sky[0]);ctx.globalAlpha=1;}
+        if(flight){
+          for(let k=0;k&lt;9;k++){
+            const x=135+k*436-dist*.68;
+            land(d,k%2?&#x27;grove&#x27;:&#x27;port&#x27;,x,359+7*Math.sin(t*.69+k),1.25,t);
+          }
+          const end=flight.length-dist+flight.x-68;
+          if(end&lt;w+1){for(let x=end;x&lt;w;x+=650)stamp(pad,x,230);}
+        }
+      }
+    }
+    return {paint,w,route,menu};
+  }
+  globalThis.PostWorld={cache,palettes};
+})();
+</pre></details>
+<details><summary>tests/audio.test.cjs</summary><pre>// Run with node --test tests/audio.test.cjs. No speakers, network or real timers.
+const { test } = require(&#x27;node:test&#x27;);
+const assert = require(&#x27;node:assert/strict&#x27;);
+const vm = require(&#x27;node:vm&#x27;);
+const fs = require(&#x27;node:fs&#x27;);
+const path = require(&#x27;node:path&#x27;);
+const script = new vm.Script(fs.readFileSync(path.join(__dirname, &#x27;../src/audio.js&#x27;), &#x27;utf8&#x27;));
+const effects = [&#x27;click&#x27;, &#x27;start&#x27;, &#x27;letter&#x27;, &#x27;boost&#x27;, &#x27;hit&#x27;, &#x27;finish&#x27;, &#x27;stamp&#x27;];
+
+function load(host) {
+  script.runInNewContext(host); // no window, document or DOM event API
+  return host.PostAudio;
+}
+
+test(&#x27;missing, denied or incomplete Web Audio stays silent&#x27;, async () =&gt; {
+  for (const AudioContext of [undefined, class { constructor() { throw Error(&#x27;denied&#x27;); } }, class {}]) {
+    const a = load({ AudioContext });
+    a.scene(&#x27;flight&#x27;, 2);
+    await a.unlock();
+    for (const s of [&#x27;title&#x27;, &#x27;flight&#x27;, &#x27;pause&#x27;, &#x27;arrival&#x27;, &#x27;album&#x27;]) a.scene(s);
+    for (const name of effects) a.play(name, 4);
+    a.setEnabled(false); a.setHidden(true); a.setEnabled(true); a.setHidden(false);
+  }
+});
+
+// Record scheduled notes rather than checking private score data. The audio
+// clock freezes on suspend and delivers ended events only after stop time.
+function rig() {
+  let id = 0;
+  const timers = new Map(), live = new Set(), log = [];
+  const param = () =&gt; ({
+    setValueAtTime(x, t) {
+      assert.ok(Number.isFinite(x) &amp;&amp; Number.isFinite(t) &amp;&amp; t &gt;= 0);
+      this.initial ??= x;
+      this.value = x;
+    },
+    linearRampToValueAtTime(x, t) { this.setValueAtTime(x, t); },
+    exponentialRampToValueAtTime(x, t) { assert.ok(x &gt; 0); this.setValueAtTime(x, t); },
+    cancelScheduledValues() {}
+  });
+  const node = () =&gt; ({
+    connect(n) { this.output = n; },
+    disconnect() { this.disconnected = true; }
+  });
+  const source = () =&gt; ({ ...node(), frequency: param(), detune: param(), setPeriodicWave() {},
+    start(t) {
+      assert.ok(Number.isFinite(t) &amp;&amp; t &gt;= ac.currentTime);
+      live.add(this);
+      log.push({ time: t, pitch: this.frequency.initial || 0 });
+    },
+    stop(t) { assert.ok(Number.isFinite(t)); this.end = t; }
+  });
+  const ac = {
+    count: 0, currentTime: 0, sampleRate: 44100, state: &#x27;suspended&#x27;, destination: node(),
+    async resume() { await Promise.resolve(); this.state = &#x27;running&#x27;; this.onstatechange(); },
+    async suspend() { await Promise.resolve(); this.state = &#x27;suspended&#x27;; this.onstatechange(); },
+    createBiquadFilter: () =&gt; ({ ...node(), frequency: param(), Q: param() }),
+    createGain: () =&gt; ({ ...node(), gain: param() }),
+    createPeriodicWave: () =&gt; ({}),
+    createBuffer: (_, size) =&gt; ({ getChannelData: () =&gt; new Float32Array(size) }),
+    createOscillator: source, createBufferSource: source
+  };
+  const api = load({
+    webkitAudioContext: function () { ac.count++; return ac; },
+    setInterval(fn) { timers.set(++id, fn); return id; },
+    clearInterval(token) { assert.ok(timers.delete(token)); }
+  });
+  function advance(seconds) {
+    for (let i = 0; i &lt; Math.round(seconds * 25); i++) {
+      if (ac.state === &#x27;running&#x27;) ac.currentTime += .04;
+      for (const s of live) {
+        if (s.end &gt; ac.currentTime) continue;
+        live.delete(s);
+        s.onended();
+        assert.ok(s.disconnected &amp;&amp; s.output.disconnected);
+      }
+      for (const fn of timers.values()) fn();
+    }
+  }
+  return { api, ac, timers, live, log, advance };
+}
+
+test(&#x27;gesture only, one clock, independent mute/visibility and rapid visibility changes&#x27;, async () =&gt; {
+  const { api: a, ac, log, timers, advance } = rig();
+  a.scene(&#x27;flight&#x27;, 1); a.play(&#x27;start&#x27;); a.setHidden(false);
+  assert.equal(ac.count, 0);
+  await Promise.all([a.unlock(), a.unlock(), a.unlock()]);
+  const n = log.length;
+  assert.ok(n &gt; 0);
+  for (let i = 0; i &lt; 10; i++) { a.scene(&#x27;flight&#x27;, 1); a.unlock(); }
+  assert.equal(ac.count, 1); assert.equal(timers.size, 1); assert.equal(log.length, n);
+  await a.setHidden(true); advance(1);
+  assert.equal(timers.size, 0); assert.equal(ac.currentTime, 0);
+  await a.setHidden(false);
+  assert.equal(log.length, n); // already queued notes are not scheduled again
+  await a.setHidden(true); await a.setEnabled(false); await a.setHidden(false);
+  a.play(&#x27;letter&#x27;); advance(1);
+  assert.equal(timers.size, 0); assert.equal(log.length, n); assert.equal(ac.state, &#x27;suspended&#x27;);
+  await a.setEnabled(true);
+  await Promise.all([a.setHidden(true), a.setHidden(false)]);
+  assert.equal(ac.state, &#x27;running&#x27;); assert.equal(timers.size, 1);
+  advance(1); assert.ok(log.length &gt; n);
+});
+
+test(&#x27;all arrangements loop and pause releases all notes without losing the route&#x27;, async () =&gt; {
+  const { api: a, timers, live, log, advance } = rig();
+  a.scene(&#x27;pause&#x27;); await a.unlock();
+  const starts = new Set();
+  for (const [name, route] of [[&#x27;title&#x27;], [&#x27;album&#x27;], [&#x27;arrival&#x27;], [&#x27;flight&#x27;, 0], [&#x27;flight&#x27;, 1], [&#x27;flight&#x27;, 2]]) {
+    const n = log.length;
+    a.scene(name, route);
+    if (name === &#x27;flight&#x27;) starts.add(log[n].pitch);
+    assert.equal(timers.size, 1);
+    advance(160);
+    assert.ok(log.length &gt; n + 500 &amp;&amp; live.size &lt; 32);
+    a.scene(&#x27;pause&#x27;); advance(.8);
+    assert.equal(timers.size, 0); assert.equal(live.size, 0);
+  }
+  assert.equal(starts.size, 3);
+});
+
+test(&#x27;pause continues the phrase, menu effects work, combo climbs then caps&#x27;, async () =&gt; {
+  const { api: a, log, live, advance } = rig();
+  a.scene(&#x27;flight&#x27;, 2); await a.unlock();
+  const opening = log[0].pitch;
+  advance(.24); a.scene(&#x27;pause&#x27;); advance(.4);
+  const sounds = new Set();
+  function play(name, combo) {
+    const n = log.length;
+    a.play(name, combo);
+    const end = log.length;
+    assert.ok(end &gt; n);
+    a.play(name, combo); assert.equal(log.length, end);
+    advance(1.8); assert.equal(live.size, 0);
+    return log.slice(n).map(v =&gt; v.pitch);
+  }
+  for (const fx of effects) sounds.add(JSON.stringify(play(fx, 0)));
+  assert.equal(sounds.size, effects.length);
+  assert.ok(play(&#x27;letter&#x27;, 3)[0] &gt; play(&#x27;letter&#x27;, 0)[0]);
+  assert.deepEqual(play(&#x27;letter&#x27;, 999), play(&#x27;letter&#x27;, 1000));
+  const n = log.length;
+  a.scene(&#x27;flight&#x27;, 2); advance(.5);
+  assert.ok(log.length &gt; n); assert.notEqual(log[n].pitch, opening);
+});
+</pre></details>
+<details><summary>tests/browser.py</summary><pre>&quot;&quot;&quot;Optional Playwright checks for the game UI (uses local source by default).
+
+Run `python -B tests/browser.py` with Playwright and Chromium installed.
+A first argument may point to the generated HTML. A second argument, a
+folder, saves captures for manual review. No private browser profile is used.
+&quot;&quot;&quot;
+from pathlib import Path
+import sys
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+url = (Path(sys.argv[1]).resolve() if len(sys.argv)&gt;1 else root / &#x27;index.html&#x27;).as_uri()
+shots = Path(sys.argv[2]) if len(sys.argv)&gt;2 else None
+errors = []
+
+# Step the browser&#x27;s animation callback without editing the game or its state.
+# The test pilot sees only the current screen. All scoring belongs to the game.
+frames = &#x27;&#x27;&#x27;
+let queue=[], now=800;
+window.requestAnimationFrame=cb=&gt;queue.push(cb);
+window.tickTest=(n, ms=50)=&gt;{
+  for(let i=0;i&lt;n;i++){
+    const frames=queue;queue=[];now+=ms;
+    for(const cb of frames)cb(now);
+  }
+};
+&#x27;&#x27;&#x27;
+monitor = &#x27;&#x27;&#x27;
+const original=PostFlight.step;
+window.eventsSeen=new Set();
+PostFlight.step=(s,dt,held)=&gt;{
+  const events=original(s,dt,held);
+  window.lastFlight=s;
+  events.forEach(e=&gt;eventsSeen.add(e.type));
+  return events;
+};
+window.tickTest(2);
+&#x27;&#x27;&#x27;
+
+
+def check(browser, w, h, phone):
+    page = browser.new_page(viewport={&#x27;width&#x27;: w, &#x27;height&#x27;: h}, has_touch=phone, is_mobile=phone)
+    page.set_default_timeout(5500)
+    page.on(&#x27;pageerror&#x27;, lambda exc: errors.append(str(exc)))
+    page.add_init_script(frames)
+    page.goto(url)
+    page.evaluate(monitor)
+    prefix=&#x27;phone&#x27; if phone else &#x27;desktop&#x27;
+    def snap(name):
+        if shots:
+            shots.mkdir(parents=True, exist_ok=True)
+            page.screenshot(path=shots / f&#x27;{prefix}-{name}.png&#x27;)
+    def act(name):
+        loc=page.locator(&#x27;#&#x27;+name)
+        if phone:
+            loc.tap()
+        else:
+            loc.click()
+    def mode():
+        return page.locator(&#x27;#game&#x27;).get_attribute(&#x27;data-scene&#x27;)
+    def tick(n):
+        page.evaluate(&#x27;(n)=&gt;tickTest(n)&#x27;, n)
+    try:
+        assert mode()==&#x27;title&#x27;
+        snap(&#x27;cover&#x27;)
+        act(&#x27;help&#x27;);assert mode()==&#x27;help&#x27;
+        act(&#x27;dismiss&#x27;);act(&#x27;sound&#x27;)
+        assert page.locator(&#x27;#sound&#x27;).get_attribute(&#x27;aria-label&#x27;)==&#x27;开启声音&#x27;
+        act(&#x27;album&#x27;);page.get_by_role(&#x27;button&#x27;,name=&#x27;星灯海&#x27;).click();act(&#x27;visit&#x27;)
+        assert mode()==&#x27;flight&#x27;
+        tick(3);assert page.evaluate(&#x27;lastFlight.route&#x27;)==3
+        act(&#x27;pause&#x27;);assert mode()==&#x27;pause&#x27;
+        act(&#x27;home&#x27;);act(&#x27;start&#x27;)
+        tick(2)
+        if phone:
+            dev=page.context.new_cdp_session(page)
+            dev.send(&#x27;Input.dispatchTouchEvent&#x27;,{&#x27;type&#x27;:&#x27;touchStart&#x27;,&#x27;touchPoints&#x27;:[{&#x27;x&#x27;:w//2,&#x27;y&#x27;:h//2}]})
+        else:
+            page.keyboard.down(&#x27;Space&#x27;)
+        tick(12)
+        assert page.evaluate(&#x27;lastFlight.y&#x27;)&lt;157
+        if phone:
+            dev.send(&#x27;Input.dispatchTouchEvent&#x27;,{&#x27;type&#x27;:&#x27;touchEnd&#x27;,&#x27;touchPoints&#x27;:[]})
+        else:
+            page.keyboard.up(&#x27;Space&#x27;)
+        tick(14)
+        assert page.evaluate(&#x27;lastFlight.vy&#x27;)&gt;0
+        page.keyboard.press(&#x27;Escape&#x27;);assert mode()==&#x27;pause&#x27;
+        before=page.evaluate(&#x27;lastFlight.distance&#x27;)
+        tick(10);assert page.evaluate(&#x27;lastFlight.distance&#x27;)==before
+        act(&#x27;resume&#x27;);tick(8)
+        assert before&lt;page.evaluate(&#x27;lastFlight.distance&#x27;)
+        page.evaluate(&quot;window.dispatchEvent(new Event(&#x27;blur&#x27;))&quot;)
+        assert mode()==&#x27;pause&#x27;
+        act(&#x27;restart&#x27;);tick(1)
+        for i in range(5):
+            assert mode()==&#x27;flight&#x27;
+            tick(1)
+            assert page.evaluate(&#x27;lastFlight.route&#x27;)==i
+            # Fly each route by sending key events, not by jumping to an end state.
+            pilot=&#x27;&#x27;&#x27;count =&gt; {
+                const s=lastFlight; let aim=s.y;
+                for(let n=0;n&lt;count &amp;&amp; !s.finished;n++){
+                  const target=s.items.find(o=&gt;!o.used &amp;&amp; o.type!==&#x27;cloud&#x27; &amp;&amp; o.x-s.distance&gt;=s.x &amp;&amp; o.x-s.distance&lt;s.width-13);
+                  if(target)aim=target.y;
+                  const press=s.y+s.vy*.14&gt;aim;
+                  window.dispatchEvent(new KeyboardEvent(press?&#x27;keydown&#x27;:&#x27;keyup&#x27;,{code:&#x27;Space&#x27;}));
+                  tickTest(4);
+                }
+                return s.letters;
+            }&#x27;&#x27;&#x27;
+            assert page.evaluate(pilot,33)&gt;0
+            snap(&#x27;route&#x27;+str(i+1))
+            page.evaluate(pilot,320)
+            assert page.evaluate(&#x27;lastFlight.finished&#x27;)
+            if i==0:snap(&#x27;land&#x27;)
+            tick(20)
+            assert mode()==&#x27;arrival&#x27;
+            assert page.locator(&#x27;#postmark&#x27;).is_visible()
+            assert page.evaluate(&#x27;lastFlight.letters / lastFlight.total&#x27;)&gt;.8
+            print(prefix,&#x27;route&#x27;,i+1,page.locator(&#x27;#stats&#x27;).inner_text())
+            if i in [0,3,4]:snap(&#x27;arrived&#x27;+str(i+1))
+            act(&#x27;next&#x27;)
+        assert mode()==&#x27;album&#x27;
+        assert page.locator(&#x27;#tabs .done&#x27;).count()==5
+        assert page.evaluate(&quot;eventsSeen.has(&#x27;letter&#x27;) &amp;&amp; eventsSeen.has(&#x27;boost&#x27;) &amp;&amp; eventsSeen.has(&#x27;finish&#x27;)&quot;)
+        page.reload();page.evaluate(monitor)
+        assert page.locator(&#x27;#album-count&#x27;).inner_text()==&#x27;5/5&#x27;
+        assert page.locator(&#x27;#sound&#x27;).get_attribute(&#x27;aria-label&#x27;)==&#x27;开启声音&#x27;
+        act(&#x27;sound&#x27;);act(&#x27;start&#x27;);tick(3)
+        old=page.evaluate(&#x27;lastFlight.distance&#x27;)
+        page.set_viewport_size({&#x27;width&#x27;:h,&#x27;height&#x27;:w})
+        page.evaluate(&quot;window.dispatchEvent(new Event(&#x27;resize&#x27;))&quot;)
+        assert page.evaluate(&#x27;lastFlight.distance&#x27;)==old
+        tick(5);snap(&#x27;rotated&#x27;)
+        assert page.evaluate(&#x27;Math.abs(lastFlight.width - innerWidth/innerHeight * 360)&#x27;)&lt;1.1
+        assert not errors,errors[:3]
+    finally:
+        page.close()
+
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(headless=True)
+    try:
+        check(browser, 1440, 900, False)
+        check(browser, 390, 844, True)
+    finally:
+        browser.close()
+        print(&#x27;Browser closed:&#x27;,not browser.is_connected(),&#x27;errors:&#x27;,errors[:3])
+</pre></details>
+<details><summary>tests/flight.test.cjs</summary><pre>&#x27;use strict&#x27;;
+
+const test = require(&#x27;node:test&#x27;);
+const assert = require(&#x27;node:assert/strict&#x27;);
+const { readFileSync } = require(&#x27;node:fs&#x27;);
+const vm = require(&#x27;node:vm&#x27;);
+const Flight = require(&#x27;../src/flight.js&#x27;);
+
+const routes = [0, 1, 2, 3, 4];
+const aspects = [2 / 5, 9 / 20, 9 / 16, 1, 16 / 9, 32 / 9];
+const tick = 1 / 120;
+const types = events =&gt; events.map(event =&gt; event.type);
+const copy = value =&gt; JSON.parse(JSON.stringify(value));
+
+function near(actual, expected, tolerance = 1e-8) {
+  assert.ok(Math.abs(actual - expected) &lt;= tolerance, `${actual} != ${expected}`);
+}
+
+test(&#x27;经典脚本和 CommonJS 提供相同的无依赖 API；每次起飞的状态独立&#x27;, () =&gt; {
+  const browser = {};
+  vm.runInNewContext(readFileSync(require.resolve(&#x27;../src/flight.js&#x27;), &#x27;utf8&#x27;), browser);
+  assert.deepEqual(Object.keys(browser), [&#x27;PostFlight&#x27;]);
+  assert.deepEqual(Object.keys(Flight).sort(), [&#x27;create&#x27;, &#x27;resize&#x27;, &#x27;step&#x27;]);
+  const a = Flight.create(2, 1);
+  const b = browser.PostFlight.create(2, 1);
+  const fresh = Flight.create(2, 1);
+  assert.equal(Object.getPrototypeOf(a), Object.prototype);
+  assert.deepEqual(copy(b), a);
+  const initial = copy(a);
+  for (const held of [false, true, true, false]) {
+    assert.deepEqual(copy(browser.PostFlight.step(b, 0.4, held)), Flight.step(a, 0.4, held));
+  }
+  Flight.resize(a, 9 / 16);
+  browser.PostFlight.resize(b, 9 / 16);
+  assert.deepEqual(copy(b), a);
+  assert.deepEqual(fresh, initial);
+  assert.notEqual(a.items[0], fresh.items[0]);
+  for (const bad of [-1, 0.5, 5]) assert.throws(() =&gt; Flight.create(bad, 1), RangeError);
+});
+
+test(&#x27;五条航线开场有信、前段平缓，曲线有起伏，物件不堆叠并留出窄屏反应时间&#x27;, () =&gt; {
+  const halfWidth = { letter: 10, cloud: 27, ring: 14 };
+  const profiles = new Set();
+  for (const route of routes) {
+    for (const aspect of aspects) {
+      const s = Flight.create(route, aspect);
+      assert.equal(s.route, route);
+      assert.equal(s.height, 360);
+      near(s.width, 360 * aspect);
+      assert.ok(s.x &gt;= 32 &amp;&amp; s.x &lt; s.width / 2);
+      assert.equal(s.finished, false);
+      for (const key of [&#x27;letters&#x27;, &#x27;combo&#x27;, &#x27;bestCombo&#x27;, &#x27;distance&#x27;, &#x27;elapsed&#x27;, &#x27;vy&#x27;, &#x27;boost&#x27;, &#x27;hurt&#x27;]) {
+        assert.equal(s[key], 0, key);
+      }
+      const mail = s.items.filter(i =&gt; i.type === &#x27;letter&#x27;);
+      assert.equal(s.total, mail.length);
+      assert.ok(s.total &gt;= 40);
+      assert.ok(s.items.some(i =&gt; i.type === &#x27;cloud&#x27;));
+      assert.ok(s.items.filter(i =&gt; i.type === &#x27;ring&#x27;).length &gt;= 3);
+      assert.ok(mail[0].x - 10 &gt; s.x + 32 &amp;&amp; mail[0].x + 10 &lt;= s.width);
+      if (aspect &gt;= 9 / 20) assert.ok(mail[1].x + 10 &lt;= s.width);
+      assert.ok((s.width - s.x - 27 - 35) / s.speed &gt;= 0.49, &#x27;云完整入屏后仍能避让&#x27;);
+      assert.ok(s.items.filter(i =&gt; i.x - s.x &lt; s.speed * 5).every(i =&gt; i.type === &#x27;letter&#x27;));
+      assert.ok(mail.slice(0, 5).every(i =&gt; Math.abs(i.y - s.y) &lt; 30));
+      assert.ok(Math.max(...mail.map(i =&gt; i.y)) - Math.min(...mail.map(i =&gt; i.y)) &gt;= 120);
+      profiles.add(mail.slice(0, 20).map(i =&gt; i.y).join(&#x27;,&#x27;));
+      let right = s.x + 32;
+      for (const item of s.items) {
+        assert.equal(item.used, false);
+        assert.ok(item.y &gt;= 80 &amp;&amp; item.y &lt;= 280);
+        assert.ok(item.x - halfWidth[item.type] &gt; right, &#x27;按世界 x 排序且图形留有间距&#x27;);
+        assert.ok(item.x - s.x &lt; s.length);
+        right = item.x + halfWidth[item.type];
+      }
+    }
+  }
+  assert.equal(profiles.size, 5);
+});
+
+// Only aim for fully visible mail/rings. Decide five times a second, with a
+// further 100 ms input delay. No route lookup, future positions or direct steering.
+function pilot() {
+  let held = false;
+  let aim;
+  return s =&gt; {
+    const target = s.items.find(item =&gt; !item.used &amp;&amp; item.type !== &#x27;cloud&#x27; &amp;&amp;
+      item.x - s.distance &gt;= s.x &amp;&amp; item.x - s.distance &lt;= s.width - 14);
+    if (target) aim = target.y;
+    const previous = held;
+    held = s.y + s.vy * 0.15 &gt; (aim ?? s.y);
+    return [previous, held];
+  };
+}
+
+for (const route of routes) {
+  test(`航线 ${route + 1}：六种宽高比都能仅用按放全收、全连、穿环、无伤着陆`, () =&gt; {
+    for (const aspect of aspects) {
+      const s = Flight.create(route, aspect);
+      const expected = s.items.filter(i =&gt; i.type !== &#x27;cloud&#x27;);
+      const controls = pilot();
+      let next = 0;
+      let finishes = 0;
+      let letters = 0;
+      for (let n = 0; n &lt; 300 &amp;&amp; !s.finished; n++) {
+        for (const held of controls(s)) {
+          const before = s.distance;
+          const events = Flight.step(s, 0.1, held);
+          assert.ok(s.distance &gt;= before &amp;&amp; s.distance &lt;= s.length);
+          assert.ok(s.y &gt;= 21 &amp;&amp; s.y &lt;= s.height - 21);
+          for (const e of events) {
+            assert.ok(e.x &gt;= 0 &amp;&amp; e.x &lt;= s.width &amp;&amp; e.y &gt;= 0 &amp;&amp; e.y &lt;= s.height);
+            if (e.type === &#x27;finish&#x27;) {
+              assert.ok(s.finished);
+              assert.deepEqual([e.x, e.y], [s.x, s.y]);
+              finishes++;
+              continue;
+            }
+            const item = expected[next++];
+            assert.equal(e.type, item.type === &#x27;ring&#x27; ? &#x27;boost&#x27; : &#x27;letter&#x27;, `aspect=${aspect}`);
+            assert.equal(item.used, true);
+            assert.equal(e.y, item.y);
+            assert.ok(e.x &gt;= item.x - s.distance - 1e-8 &amp;&amp; e.x &lt;= item.x - before + 1e-8);
+            if (e.type === &#x27;letter&#x27;) assert.equal(e.combo, ++letters);
+          }
+        }
+      }
+      assert.equal(next, expected.length);
+      assert.equal(finishes, 1);
+      assert.equal(s.distance, s.length);
+      assert.ok(s.elapsed &gt;= 35 &amp;&amp; s.elapsed &lt;= 55);
+      assert.ok(s.items.some(i =&gt; i.type === &#x27;cloud&#x27; &amp;&amp; i.used), &#x27;穿云时免疫&#x27;);
+      assert.deepEqual([s.letters, letters, s.combo, s.bestCombo], Array(4).fill(s.total));
+    }
+  });
+}
+
+test(&#x27;按住上升、松开下降；触顶触底均可立即脱离，非法时间不推进&#x27;, () =&gt; {
+  const s = Flight.create(0, 9 / 20);
+  const initial = copy(s);
+  for (const dt of [-1, 0, NaN, Infinity]) assert.deepEqual(Flight.step(s, dt, true), []);
+  assert.deepEqual(s, initial);
+  Flight.step(s, 3, true);
+  const top = s.y;
+  assert.ok(top &gt;= 21 &amp;&amp; top &lt; initial.y - 80 &amp;&amp; s.vy === 0);
+  Flight.step(s, 0.1, false);
+  assert.ok(s.y &gt; top &amp;&amp; s.vy &gt; 0);
+  Flight.step(s, 3, false);
+  const bottom = s.y;
+  assert.ok(bottom &lt;= s.height - 21 &amp;&amp; bottom &gt; initial.y + 80 &amp;&amp; s.vy === 0);
+  Flight.step(s, 0.1, true);
+  assert.ok(s.y &lt; bottom &amp;&amp; s.vy &lt; 0);
+});
+
+test(&#x27;五关全程长按或不操作均不会死亡；末段平滑接管，着陆只结算一次&#x27;, () =&gt; {
+  for (const route of routes) {
+    for (const held of [false, true]) {
+      const s = Flight.create(route, held ? 9 / 20 : 21 / 9);
+      const events = Flight.step(s, (s.length - 160) / s.speed, held);
+      assert.ok(!s.finished &amp;&amp; types(events).includes(&#x27;letter&#x27;));
+      const opposite = copy(s);
+      const startY = s.y;
+      for (let n = 0; n &lt; 120 &amp;&amp; !s.finished; n++) {
+        const before = s.y;
+        events.push(...Flight.step(s, 1 / 30, held));
+        Flight.step(opposite, 1 / 30, !held);
+        near(s.y, opposite.y);
+        assert.ok(s.y &gt;= before &amp;&amp; s.y - before &lt; 6, &#x27;平滑下滑，不反向爬升或瞬移&#x27;);
+      }
+      assert.ok(s.finished &amp;&amp; s.elapsed &gt;= 35 &amp;&amp; s.elapsed &lt;= 55);
+      assert.ok(s.y &gt; 250 &amp;&amp; s.y &lt; 300 &amp;&amp; s.y !== startY);
+      assert.equal(types(events).filter(t =&gt; t === &#x27;finish&#x27;).length, 1);
+      assert.deepEqual([s.speed, s.vy, s.hurt, s.boost], [0, 0, 0, 0]);
+      const final = copy(s);
+      assert.deepEqual(Flight.step(s, 100, !held), []);
+      assert.deepEqual(s, final);
+    }
+  }
+});
+
+test(&#x27;飞行中反复横竖屏切换：保留相对距离、事件序列和完整结算&#x27;, () =&gt; {
+  const fixed = Flight.create(4, 16 / 9);
+  const resized = copy(fixed);
+  const controls = pilot();
+  for (let n = 0; n &lt; 300 &amp;&amp; !fixed.finished; n++) {
+    const aspect = aspects[n % aspects.length];
+    Flight.resize(resized, aspect);
+    near(resized.width, 360 * aspect);
+    near(fixed.distance, resized.distance);
+    for (const [i, item] of resized.items.entries()) {
+      near(item.x - resized.x, fixed.items[i].x - fixed.x);
+    }
+    for (const held of controls(fixed)) {
+      const a = Flight.step(fixed, 0.1, held);
+      const b = Flight.step(resized, 0.1, held);
+      assert.deepEqual(types(a), types(b));
+      for (let i = 0; i &lt; a.length; i++) {
+        near(a[i].x - fixed.x, b[i].x - resized.x);
+        near(a[i].y, b[i].y);
+      }
+    }
+  }
+  assert.ok(fixed.finished);
+  Flight.resize(resized, 16 / 9);
+  assert.deepEqual(resized, fixed);
+});
+
+// Place a short line of test items at the lower flight limit. Releasing the
+// button keeps the altitude fixed; the nonzero camera offset checks event space.
+function line(...entries) {
+  const probe = Flight.create(0, 9 / 20);
+  Flight.step(probe, 3, false);
+  const s = Flight.create(0, 9 / 20);
+  s.y = probe.y;
+  s.distance = 360;
+  s.items = entries.map(([type, dx, dy = 0]) =&gt; ({
+    type, x: s.x + s.distance + dx, y: s.y + dy, used: false
+  }));
+  s.total = entries.filter(([type]) =&gt; type === &#x27;letter&#x27;).length;
+  return s;
+}
+
+test(&#x27;同一擦边距离能收信、穿环，但不撞云；事件是接触瞬间的屏幕坐标&#x27;, () =&gt; {
+  for (const [type, result] of [[&#x27;letter&#x27;, &#x27;letter&#x27;], [&#x27;ring&#x27;, &#x27;boost&#x27;], [&#x27;cloud&#x27;, null]]) {
+    const s = line([type, 1, -27]);
+    const events = Flight.step(s, tick, false);
+    assert.deepEqual(types(events), result ? [result] : []);
+    assert.equal(s.items[0].used, Boolean(result));
+    if (result) {
+      near(events[0].x, s.items[0].x - s.distance);
+      near(events[0].y, s.items[0].y);
+    }
+  }
+});
+
+test(&#x27;相邻物件的碰撞窗口重叠时，擦过前一个不能推迟下一个的事件&#x27;, () =&gt; {
+  for (const [first, next, event] of [
+    [&#x27;cloud&#x27;, &#x27;letter&#x27;, &#x27;letter&#x27;], [&#x27;letter&#x27;, &#x27;cloud&#x27;, &#x27;hit&#x27;], [&#x27;letter&#x27;, &#x27;ring&#x27;, &#x27;boost&#x27;]
+  ]) {
+    const s = line([first, -31, -85], [next, 20]);
+    assert.deepEqual(types(Flight.step(s, tick, false)), [event]);
+    assert.deepEqual(s.items.map(i =&gt; i.used), [false, true]);
+    assert.deepEqual(Flight.step(s, 1, false), [], &#x27;前一物件离场时不重复触发&#x27;);
+  }
+});
+
+test(&#x27;漏信只断一次连收，不误标已收，也不抹去最高连收&#x27;, () =&gt; {
+  const s = line([&#x27;letter&#x27;, 24], [&#x27;letter&#x27;, 84], [&#x27;letter&#x27;, 144, -90], [&#x27;letter&#x27;, 244]);
+  const events = Flight.step(s, 2.25, false);
+  assert.deepEqual(events.map(e =&gt; e.combo), [1, 2]);
+  assert.deepEqual([s.letters, s.combo, s.bestCombo], [2, 0, 2]);
+  assert.equal(s.items[2].used, false);
+  assert.deepEqual(Flight.step(s, 1.5, false).map(e =&gt; e.combo), [1]);
+  assert.deepEqual([s.letters, s.combo, s.bestCombo], [3, 1, 2]);
+});
+
+test(&#x27;撞云断连、减速；保护期内第二朵云不重复伤害，到期恢复且可再次受伤&#x27;, () =&gt; {
+  const s = line([&#x27;letter&#x27;, 26], [&#x27;letter&#x27;, 80], [&#x27;cloud&#x27;, 140], [&#x27;cloud&#x27;, 196],
+    [&#x27;letter&#x27;, 256], [&#x27;cloud&#x27;, 316]);
+  const speed = s.speed;
+  assert.deepEqual(types(Flight.step(s, 1, false)), [&#x27;letter&#x27;, &#x27;letter&#x27;]);
+  const hits = [];
+  for (let i = 0; i &lt; 60 &amp;&amp; !s.hurt; i++) hits.push(...Flight.step(s, tick, false));
+  assert.deepEqual(types(hits), [&#x27;hit&#x27;]);
+  assert.deepEqual([s.combo, s.bestCombo, s.letters], [0, 2, 2]);
+  assert.ok(s.speed &gt; 0 &amp;&amp; s.speed &lt; speed &amp;&amp; s.hurt &gt;= 1);
+  const duration = s.hurt;
+  assert.deepEqual(Flight.step(s, duration - 0.1, false), []);
+  near(s.hurt, 0.1);
+  assert.equal(s.items[3].used, true);
+  assert.deepEqual(Flight.step(s, 0.1, false), []);
+  assert.equal(s.hurt, 0);
+  assert.equal(s.speed, speed);
+  assert.deepEqual(types(Flight.step(s, 1.6, false)), [&#x27;letter&#x27;, &#x27;hit&#x27;]);
+  assert.deepEqual([s.combo, s.bestCombo, s.letters], [0, 2, 3]);
+});
+
+test(&#x27;风环加速、扩大收信范围并免疫乌云；计时到零恢复，穿环能解除减速&#x27;, () =&gt; {
+  const path = [[&#x27;letter&#x27;, 76, -48], [&#x27;cloud&#x27;, 136], [&#x27;letter&#x27;, 196, -52]];
+  const plain = line(...path);
+  const boosted = line([&#x27;ring&#x27;, 16], ...path);
+  const speed = boosted.speed;
+  assert.deepEqual(types(Flight.step(boosted, tick, false)), [&#x27;boost&#x27;]);
+  assert.ok(boosted.speed &gt; speed &amp;&amp; boosted.boost &gt; 1);
+  const duration = boosted.boost;
+  assert.deepEqual(types(Flight.step(boosted, duration, false)), [&#x27;letter&#x27;, &#x27;letter&#x27;]);
+  assert.deepEqual([boosted.boost, boosted.hurt, boosted.speed, boosted.combo], [0, 0, speed, 2]);
+  assert.ok(boosted.items.every(i =&gt; i.used));
+  assert.deepEqual(types(Flight.step(plain, 3, false)), [&#x27;hit&#x27;]);
+  assert.equal(plain.letters, 0);
+  const recovery = line([&#x27;cloud&#x27;, 12], [&#x27;ring&#x27;, 63]);
+  assert.deepEqual(types(Flight.step(recovery, 0.9, false)), [&#x27;hit&#x27;, &#x27;boost&#x27;]);
+  assert.ok(recovery.hurt === 0 &amp;&amp; recovery.boost &gt; 0 &amp;&amp; recovery.speed &gt; speed);
+});
+
+test(&#x27;卡帧不穿透：一次大步和 60 FPS 逐帧在连收、冲刺、受伤与终点上等价&#x27;, () =&gt; {
+  const a = line([&#x27;letter&#x27;, 55], [&#x27;ring&#x27;, 120], [&#x27;cloud&#x27;, 180], [&#x27;letter&#x27;, 248, -47],
+    [&#x27;cloud&#x27;, 420], [&#x27;letter&#x27;, 520]);
+  const b = copy(a);
+  const events = Flight.step(a, 90, false);
+  const frames = [];
+  for (let i = 0; i &lt; 3600 &amp;&amp; !b.finished; i++) frames.push(...Flight.step(b, 1 / 60, false));
+  assert.deepEqual(types(events), [&#x27;letter&#x27;, &#x27;boost&#x27;, &#x27;letter&#x27;, &#x27;hit&#x27;, &#x27;letter&#x27;, &#x27;finish&#x27;]);
+  assert.deepEqual(events, frames);
+  assert.deepEqual(a, b);
+  assert.ok(a.elapsed &lt; 55 &amp;&amp; a.finished);
+});
+</pre></details>
+<details><summary>tools/build.mjs</summary><pre>// A small, dependency-free publisher. Only the checked-in game assets are read.
+import { readFileSync, writeFileSync, mkdirSync } from &#x27;node:fs&#x27;;
+import { execFileSync } from &#x27;node:child_process&#x27;;
+import { fileURLToPath } from &#x27;node:url&#x27;;
+import { join } from &#x27;node:path&#x27;;
+const root = fileURLToPath(new URL(&#x27;../&#x27;, import.meta.url));
+const output = join(root, &#x27;dist&#x27;);
+const read = name =&gt; readFileSync(join(root, name), &#x27;utf8&#x27;).trimEnd();
+mkdirSync(output, { recursive: true });
+const license = read(&#x27;LICENSE&#x27;);
+const icon = &#x27;data:image/svg+xml;base64,&#x27; + Buffer.from(read(&#x27;art/mail.svg&#x27;)).toString(&#x27;base64&#x27;);
+const game = read(&#x27;index.html&#x27;)
+  .replace(&#x27;&lt;html lang=&quot;zh-CN&quot;&gt;&#x27;, `&lt;html lang=&quot;zh-CN&quot;&gt;\n&lt;!--\n${license}\n--&gt;`)
+  .replace(&#x27;art/mail.svg&#x27;, icon)
+  .replace(&#x27;&lt;link rel=&quot;stylesheet&quot; href=&quot;src/game.css&quot;&gt;&#x27;, () =&gt; `&lt;style&gt;\n${read(&#x27;src/game.css&#x27;)}\n  &lt;/style&gt;`)
+  .replace(/&lt;script src=&quot;(src\/[\w-]+\.js)&quot;&gt;&lt;\/script&gt;/g, (_, path) =&gt;
+    `&lt;script&gt;\n/* ${path} */\n${read(path).replaceAll(&#x27;&lt;/script&gt;&#x27;, &#x27;&lt;\\/script&gt;&#x27;)}\n  &lt;/script&gt;`);
+if(/&lt;script src=|&lt;link rel=&quot;stylesheet&quot;/.test(game)) throw Error(&#x27;External file left in bundle&#x27;);
+const offline = game.replace(&#x27;href=&quot;./LICENSE&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&#x27;,
+  `href=&quot;data:text/plain;charset=utf-8,${encodeURIComponent(license)}&quot; download=&quot;LICENSE.txt&quot;`);
+writeFileSync(join(output, &#x27;Dusk-Post.html&#x27;), offline+&#x27;\n&#x27;);
+console.log(&#x27;Built dist/Dusk-Post.html (single offline file)&#x27;);
+if (process.argv.includes(&#x27;--site&#x27;)) {
+  const folder = join(output, &#x27;site&#x27;);
+  mkdirSync(folder, { recursive: true });
+  const clean = execFileSync(&#x27;git&#x27;, [&#x27;status&#x27;, &#x27;--porcelain&#x27;, &#x27;--untracked-files=no&#x27;], {cwd:root, encoding:&#x27;utf8&#x27;});
+  if (clean) throw Error(&#x27;Commit all tracked changes before building a public snapshot.&#x27;);
+  // Never publish arbitrary working-directory contents, Git data or local settings.
+  const files = [&#x27;.gitattributes&#x27;,&#x27;.gitignore&#x27;,&#x27;.nojekyll&#x27;,&#x27;LICENSE&#x27;,&#x27;README.md&#x27;,&#x27;index.html&#x27;,
+    &#x27;art/cover.png&#x27;,&#x27;art/mail.svg&#x27;,&#x27;src/audio.js&#x27;,&#x27;src/game.css&#x27;,&#x27;src/game.js&#x27;,&#x27;src/flight.js&#x27;,
+    &#x27;src/islands.js&#x27;,&#x27;src/lettering.js&#x27;,&#x27;src/pixel.js&#x27;,&#x27;src/sprites.js&#x27;,&#x27;src/world.js&#x27;,
+    &#x27;tests/audio.test.cjs&#x27;,&#x27;tests/flight.test.cjs&#x27;,&#x27;tests/browser.py&#x27;,&#x27;tools/build.mjs&#x27;];
+  execFileSync(&#x27;git&#x27;, [&#x27;archive&#x27;, &#x27;--format=zip&#x27;, &#x27;--prefix=dusk-post/&#x27;, &#x27;-o&#x27;,
+    join(folder, &#x27;Dusk-Post-source.zip&#x27;), &#x27;HEAD&#x27;,&#x27;--&#x27;, ...files], {cwd:root});
+  const site = game.replace(&#x27;href=&quot;./LICENSE&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;开源许可 · MIT&#x27;,
+    &#x27;href=&quot;./Dusk-Post-source.zip&quot; download&gt;下载开源代码 · MIT&#x27;);
+  writeFileSync(join(folder,&#x27;index.html&#x27;),site+&#x27;\n&#x27;);
+  writeFileSync(join(folder,&#x27;LICENSE.txt&#x27;),license+&#x27;\n&#x27;);
+  console.log(&#x27;Built dist/site/ (public game and MIT source)&#x27;);
+}
+</pre></details>
+<details><summary>LICENSE</summary><pre>MIT License
+
+Copyright (c) 2026 Dusk Post contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></details>
+<footer><a href="../LICENSE.txt">MIT 许可证</a><a href="../Dusk-Post-offline.zip" download>下载离线游戏 ↓</a></footer></main></body></html>

@@ -1,0 +1,1937 @@
+<!doctype html>
+<html lang="zh-CN">
+<!--
+MIT License
+
+Copyright (c) 2026 Dusk Post contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#514169">
+  <meta name="description" content="驾驶小兔的红色邮机，穿越五片天空，收集随风飘散的信。按住上升，松开下降。">
+  <title>晚风邮差 · Dusk Post</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBmaWxsPSIjMzIyMDNiIiBkPSJNMSA0aDIydjE3SDF6Ii8+PHBhdGggZmlsbD0iI2ZmY2U2NyIgZD0iTTMgNmgxOHYxM0gzeiIvPjxwYXRoIHN0cm9rZT0iIzhjNDI0MCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSIjZmZmMmM2IiBkPSJtMyA2IDkgOCA5LTgiLz48cGF0aCBmaWxsPSIjZWI0NjM4IiBkPSJNOSAxMWg2djVIOXoiLz48cGF0aCBmaWxsPSIjZmZmNGJmIiBkPSJNMTAgMTJoMnYxaC0yeiIvPjwvc3ZnPg==">
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #35243d;
+  --cream: #fff3cd;
+  --gold: #ffcf53;
+  --edge: clamp(2px,.33vmin,5px);
+  --pad: clamp(17px,3.4vmin,48px);
+  --tool: clamp(43px,6.55vmin,82px);
+  --ui: clamp(15px,2.18vmin,28px);
+  --cut: calc(var(--edge) * 2);
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  color:var(--ink);
+  font-synthesis: weight;
+}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#563c5d;overscroll-behavior:none}
+[hidden]{display:none!important}
+canvas{display:block;image-rendering:pixelated;pointer-events:none}
+button{cursor:pointer;appearance:none;-webkit-tap-highlight-color:transparent;font:inherit;font-weight:800;min-height:44px;color:var(--ink);padding:0;user-select:none;touch-action:manipulation;flex-shrink:0}
+button:focus-visible{outline:4px solid #fffef1;outline-offset:5px;filter:drop-shadow(0 0 4px #372345)}
+button:disabled{cursor:default;opacity:.6}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%);white-space:nowrap}
+#game,#sky,#intro,#shade,#flight-info{position:absolute;inset:0;width:100%;height:100%}
+#game{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;isolation:isolate}
+#sky{background:linear-gradient(#6791ce,#f6ab94,#fece76)}
+#intro,#flight-info,#topbar{pointer-events:none}
+#intro button,#topbar button{pointer-events:auto}
+#topbar{position:absolute;top:max(var(--pad),env(safe-area-inset-top));left:max(var(--pad),env(safe-area-inset-left));right:max(var(--pad),env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:12px;z-index:1}
+.tools{display:flex;gap:calc(var(--tool)*.34);margin-left:auto}
+/* Pixel corners are real stepped edges, not a rounded rectangle. */
+.chunk,.plaque{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.55em;isolation:isolate;background:var(--ink);border:0;box-shadow:0 calc(var(--edge)*-1) 0 var(--ink),0 var(--edge) 0 var(--ink),var(--edge) 0 0 var(--ink),calc(-1*var(--edge)) 0 0 var(--ink),0 calc(2*var(--edge)) 0 #472c47,var(--edge) var(--edge) 0 #472c47,calc(-1*var(--edge)) var(--edge) 0 #472c47;--fill:#ffebbc;--side:#d09261;--lit:#fffcdc;--base:var(--edge)}
+.chunk::before,.plaque::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:var(--fill);box-shadow:inset 0 var(--base) 0 var(--lit),inset var(--base) 0 0 var(--lit),inset 0 calc(-2*var(--base)) 0 var(--side),inset calc(-1*var(--base)) 0 0 var(--side);clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,calc(100% - var(--cut)) var(--edge),calc(100% - var(--edge)) var(--edge),calc(100% - var(--edge)) var(--cut),100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--edge)) calc(100% - var(--cut)),calc(100% - var(--edge)) calc(100% - var(--edge)),calc(100% - var(--cut)) calc(100% - var(--edge)),calc(100% - var(--cut)) 100%,var(--cut) 100%,var(--cut) calc(100% - var(--edge)),var(--edge) calc(100% - var(--edge)),var(--edge) calc(100% - var(--cut)),0 calc(100% - var(--cut)),0 var(--cut),var(--edge) var(--cut),var(--edge) var(--edge),var(--cut) var(--edge))}
+.amber{--fill:#ffce50;--lit:#fff595;--side:#eb8237}
+@media (hover:hover){button:hover:not(:disabled){filter:brightness(1.07);transform:translateY(-2px)}}
+button:active:not(:disabled){transform:translateY(var(--edge));filter:brightness(.97)}
+.square,.tool{height:var(--tool);min-height:0;padding-bottom:var(--edge);font-size:var(--ui)}
+.square{width:var(--tool)}
+.square canvas,.tool canvas,.counter canvas{width:calc(var(--tool)*.56);height:auto}
+.tool{padding-inline:.8em;gap:.52em}
+#album-count{font-size:.92em;color:#8a4938;font-weight:900;letter-spacing:.06em;font-family:Consolas,monospace}
+#intro{--left:32%;--logo:min(44vw,80vh);--button:min(22.4vw,41vh)}
+h1{margin:0;position:absolute;top:25%;left:var(--left);width:var(--logo);transform:translateX(-50%);display:flex;align-items:center;flex-direction:column;gap:.65vh}
+#logo{width:100%}
+#wordmark{width:55%}
+#launch{position:absolute;top:55%;left:var(--left);display:flex;flex-direction:column;align-items:center;transform:translateX(-50%);width:max-content;gap:3.5vh}
+#start{width:var(--button);height:calc(var(--button)*.269);min-height:0;padding-bottom:calc(var(--edge)*1.3);gap:7%;--base:calc(var(--button)*.014);box-shadow:0 calc(var(--edge)*-1.25) 0 var(--ink),0 calc(var(--edge)*1.15) 0 var(--ink),calc(var(--edge)*1.25) 0 0 var(--ink),calc(-1.25*var(--edge)) 0 0 var(--ink),0 calc(2.9*var(--edge)) 0 var(--ink),var(--edge) calc(2*var(--edge)) 0 var(--ink),calc(-1*var(--edge)) calc(2*var(--edge)) 0 var(--ink)}
+#start-type{width:54%}
+#start [data-icon]{width:11.5%}
+#hint,.notice{display:flex;align-items:center;justify-content:center;gap:.55em;font-weight:800;letter-spacing:.1em;font-size:clamp(14px,2.27vmin,28px);margin:0;color:#fff4d5;background:#392741d9;line-height:1.6;padding:.13em 1em .21em;box-shadow:3px 0 0 #392741d9,-3px 0 0 #392741d9}
+#hint b{color:#ffc35a}
+.hand{width:.75em;height:1em;display:inline-block;border:.114em solid #ffdda2;position:relative;border-radius:.32em;margin-right:.2em}
+.hand::before{content:'';position:absolute;height:.28em;width:.12em;background:#ffdda2;left:calc(50% - .06em);top:.08em}
+/* In-flight instruments */
+.counter{position:absolute;left:max(var(--pad),env(safe-area-inset-left));top:max(var(--pad),env(safe-area-inset-top));height:var(--tool);font-size:calc(var(--ui)*1.35);font-family:Consolas,monospace;padding:0 .58em var(--edge);gap:.32em;line-height:1}
+#total{font-size:.71em;color:#834039}
+#combo{position:absolute;left:var(--pad);top:calc(max(var(--pad),env(safe-area-inset-top)) + var(--tool) + 12px);color:#fff3ad;font-size:var(--ui);font-weight:900;text-shadow:2px 2px 0 var(--ink),-1px -1px 0 var(--ink);background:#412947b8;padding:.2em .56em}
+#route-status{position:absolute;left:50%;top:max(var(--pad),env(safe-area-inset-top));transform:translateX(-50%);display:grid;justify-items:center;gap:.4em;font-size:var(--ui);width:min(30vw,40vh);color:#fff8df;text-shadow:2px 2px var(--ink),-1px -1px var(--ink),1px -1px var(--ink),-1px 1px var(--ink)}
+#track{width:100%;height:clamp(9px,1.58vh,21px);background:#664469;border:var(--edge) solid var(--ink)}
+#track div{height:100%;background:#ffcf52;box-shadow:inset 0 2px #fff39e;transform-origin:left;transform:scaleX(0)}
+.notice{position:absolute;bottom:max(10%,env(safe-area-inset-bottom));left:50%;width:max-content;max-width:90%;transform:translateX(-50%);text-align:center;padding:.36em .9em}
+/* The station notice board folds into a postcard album. */
+#shade{display:flex;align-items:center;justify-content:center;background:#1c112b7d;z-index:2;padding:16px;overflow-y:auto;touch-action:pan-y}
+#dialog{background:#ffefc9;--fill:#ffefc9;--side:#d79664;--lit:#fffde7;max-height:calc(100dvh - 42px);overflow-y:auto;touch-action:pan-y;display:block;width:min(510px,94vw);padding:clamp(19px,3.6vmin,30px);text-align:center;font-size:clamp(15px,2.2vmin,19px);outline:none;scrollbar-width:thin}
+#dialog::before{position:absolute;min-height:100%}
+#dialog > [id]:not(button){width:100%}
+#dialog h2{font-size:1.42em;font-weight:950;letter-spacing:.055em;margin:.15em 0 .85em}
+#dismiss{position:absolute;right:15px;top:13px;width:35px;height:35px;--edge:2px;--cut:4px;z-index:2;--fill:#ffb078;--side:#d36550}
+#dismiss canvas{width:22px}
+#dialog p{margin:.88em 0;line-height:1.58;font-weight:600}
+#dialog .lead{font-size:1.2em;color:#ae4538;margin-bottom:.2em}
+.tip{display:grid;grid-template-columns:55px auto;align-items:center;text-align:left;min-height:56px;justify-content:flex-start;gap:12px;margin-block:9px;line-height:1.5}
+.tip canvas{justify-self:center;width:36px}
+#example-cloud{width:54px}#example-ring{width:28px}
+#dialog button:not(.square){padding:.62em .76em .76em;--edge:2px;--cut:4px}
+#dialog .wide{width:100%;margin:.6em 0 .35em;font-size:1.11em}
+#dialog .wide canvas{width:1.2em}
+.duo{display:flex;gap:16px;justify-content:space-between;margin-top:.86em;padding-bottom:.3em}
+.duo button{flex:1}
+#tabs{display:flex;gap:12px;margin:0 0 1.1em;justify-content:center}
+#tabs button{flex:1;min-width:0;font-family:Consolas,monospace}
+#tabs button[aria-pressed=true]{--fill:#ffca58;--side:#e58044;--lit:#fff89d}
+#tabs button.done::after{content:'';width:7px;height:7px;background:#b73739;position:absolute;top:6px;right:5px}
+#postcard{position:relative;background:#fffbdf;padding:9px;border:2px solid #bb735b;box-shadow:0 4px 0 #dfa56e}
+#view{width:100%;height:auto}
+#postmark{position:absolute;right:4%;top:7%;width:3.8em;line-height:3.4em;transform:rotate(14deg);border:3px double #b54037;background:#ffedbcc7;color:#b54037;font-size:.94em;font-weight:900;border-radius:50%}
+#place{font-size:1.24em;margin:.46em 0 .1em}
+#dialog #letter{margin:.18em auto .36em;max-width:23em;color:#77454d;font-size:.91em}
+#stats{font-size:.92em}
+@media(max-aspect-ratio:13/10) and (min-aspect-ratio:1/1){#intro{--left:30%;--logo:48vw;--button:27vw}h1{top:29%}#launch{top:53%}}
+@media(max-aspect-ratio:1/1){
+  #intro{--left:50%;--logo:min(88vw,56vh);--button:min(57vw,35vh)}
+  h1{top:max(15.5%,calc(env(safe-area-inset-top) + 67px));gap:.05vh} #launch{top:64%;gap:2.65vh}
+  #wordmark{width:52%}#hint{font-size:clamp(14px,3.6vw,20px)}
+  #route-status{width:42%;font-size:14px;top:calc(max(var(--pad),env(safe-area-inset-top)) + var(--tool) + 12px)}
+  #combo{top:calc(max(var(--pad),env(safe-area-inset-top)) + var(--tool) + 12px);font-size:13px}
+  .notice{font-size:15px}
+}
+@media(max-width:420px){#dialog{padding:18px 15px}#dialog h2{font-size:1.3em}#dismiss{width:31px;height:31px;right:10px;top:11px}.tip{grid-template-columns:45px auto;gap:8px}.tool{padding-inline:.6em}#dialog .tip{font-size:14px}#example-cloud{width:43px}}
+@media(max-height:535px) and (orientation:landscape){:root{--tool:36px;--pad:13px;--ui:14px}#intro{--button:min(26vw,45vh)}#hint{font-size:12px}h1{top:23%}#launch{top:54%;gap:4.8vh}#dialog{max-height:none;margin:auto}#shade{align-items:flex-start;padding:20px}#route-status{gap:4px}.notice{font-size:13px;bottom:6%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-height:535px) and (orientation:landscape){
+  #dialog{font-size:14px;max-width:min(680px,94vw);width:100%;padding:12px 24px}
+  #dialog h2{margin:.2em 0 .44em;font-size:1.32em}
+  #dialog p{margin:.42em 0}#dialog .lead{margin:.25em 0}
+  .tip{min-height:33px;max-width:345px;margin:2px auto;gap:11px}
+  #example-ring{width:20px}#example-cloud{width:39px}#example-letter{width:29px}
+  #dialog .wide{margin:.3em auto;max-width:380px}
+  #collection:not([hidden]){display:grid;grid-template-columns:1.16fr 1fr;gap:6px 17px;align-items:center}
+  #postcard{grid-column:1;grid-row:1/5}#place{font-size:1.07em}#tabs{margin:.4em 0;gap:7px}
+  #dialog #tabs button{padding:.46em .25em}#arrival-actions{margin-top:0;gap:11px}
+  #dialog button:not(.square){padding:.5em;min-height:35px}
+  #dialog #letter{font-size:.9em}#dismiss{right:9px;top:9px;width:29px;height:29px}
+}
+@media(max-width:366px){#hint{font-size:13px}.counter{gap:.25em}#tabs{gap:9px}#combo{font-size:12px}}
+@media(pointer:coarse){.hand{display:none}}
+
+#source{display:block;width:max-content;font-size:.83em;color:#72464b;margin:.65em auto 0;text-underline-offset:3px}
+#postmark{white-space:nowrap}
+@media(max-height:535px) and (orientation:landscape){#source{margin:.32em auto 0}}
+  </style>
+</head>
+<body>
+  <main id="game" data-scene="title" aria-label="晚风邮差">
+    <canvas id="sky" width="640" height="360" aria-hidden="true"></canvas>
+    <div id="intro">
+      <h1><span class="sr">晚风邮差 · Dusk Post</span><canvas id="logo" aria-hidden="true"></canvas><canvas id="wordmark" aria-hidden="true"></canvas></h1>
+      <div id="launch">
+        <button class="chunk amber" id="start" aria-label="开始飞行"><canvas data-icon="play"></canvas><canvas id="start-type"></canvas></button>
+        <p id="hint"><i class="hand" aria-hidden="true"></i><span>按住上升</span><b>·</b><span>松开下降</span></p>
+      </div>
+    </div>
+    <div id="flight-info" hidden>
+      <div class="counter plaque"><canvas data-icon="mail"></canvas><strong id="count">0</strong><span id="total"></span></div>
+      <div id="route-status">
+        <strong id="route-label"></strong>
+        <div id="track" role="progressbar" aria-label="飞行进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
+      </div>
+      <div id="combo" hidden></div>
+      <div id="fly-note" class="notice" hidden></div>
+    </div>
+    <div id="topbar">
+      <button class="chunk tool" id="album"><canvas data-icon="album"></canvas>明信片<span id="album-count">0/5</span></button>
+      <div class="tools">
+        <button id="sound" class="chunk square" aria-label="关闭声音" title="关闭声音（M）"><canvas data-icon="sound"></canvas></button>
+        <button id="help" class="chunk square" aria-label="玩法说明" title="玩法说明"><canvas data-icon="help"></canvas></button>
+        <button id="pause" class="chunk square" aria-label="暂停" title="暂停（P）" hidden><canvas data-icon="pause"></canvas></button>
+      </div>
+    </div>
+    <div id="shade" hidden>
+      <section id="dialog" role="dialog" aria-modal="true" aria-labelledby="heading" class="chunk paper" tabindex="-1">
+        <button id="dismiss" class="chunk square" aria-label="关闭"><canvas data-icon="close"></canvas></button>
+        <h2 id="heading"></h2>
+        <div id="instructions" hidden>
+          <p class="lead">按住上升，松开下降</p>
+          <p>用手指、鼠标或空格键控制小飞机。</p>
+          <div class="tip"><canvas id="example-letter"></canvas><span>收集金色信封，试试连续收信。</span></div>
+          <div class="tip"><canvas id="example-ring"></canvas><span>穿过风环，冲刺时能吸信、穿云。</span></div>
+          <div class="tip"><canvas id="example-cloud"></canvas><span>乌云让你减速，但不会坠机。</span></div>
+          <p>飞到终点，就能收到一张明信片。</p>
+          <button class="chunk amber wide" id="try">开始飞行</button>
+          <a id="source" href="data:text/plain;charset=utf-8,MIT%20License%0A%0ACopyright%20(c)%202026%20Dusk%20Post%20contributors%0A%0APermission%20is%20hereby%20granted%2C%20free%20of%20charge%2C%20to%20any%20person%20obtaining%20a%20copy%0Aof%20this%20software%20and%20associated%20documentation%20files%20(the%20%22Software%22)%2C%20to%20deal%0Ain%20the%20Software%20without%20restriction%2C%20including%20without%20limitation%20the%20rights%0Ato%20use%2C%20copy%2C%20modify%2C%20merge%2C%20publish%2C%20distribute%2C%20sublicense%2C%20and%2For%20sell%0Acopies%20of%20the%20Software%2C%20and%20to%20permit%20persons%20to%20whom%20the%20Software%20is%0Afurnished%20to%20do%20so%2C%20subject%20to%20the%20following%20conditions%3A%0A%0AThe%20above%20copyright%20notice%20and%20this%20permission%20notice%20shall%20be%20included%20in%20all%0Acopies%20or%20substantial%20portions%20of%20the%20Software.%0A%0ATHE%20SOFTWARE%20IS%20PROVIDED%20%22AS%20IS%22%2C%20WITHOUT%20WARRANTY%20OF%20ANY%20KIND%2C%20EXPRESS%20OR%0AIMPLIED%2C%20INCLUDING%20BUT%20NOT%20LIMITED%20TO%20THE%20WARRANTIES%20OF%20MERCHANTABILITY%2C%0AFITNESS%20FOR%20A%20PARTICULAR%20PURPOSE%20AND%20NONINFRINGEMENT.%20IN%20NO%20EVENT%20SHALL%20THE%0AAUTHORS%20OR%20COPYRIGHT%20HOLDERS%20BE%20LIABLE%20FOR%20ANY%20CLAIM%2C%20DAMAGES%20OR%20OTHER%0ALIABILITY%2C%20WHETHER%20IN%20AN%20ACTION%20OF%20CONTRACT%2C%20TORT%20OR%20OTHERWISE%2C%20ARISING%20FROM%2C%0AOUT%20OF%20OR%20IN%20CONNECTION%20WITH%20THE%20SOFTWARE%20OR%20THE%20USE%20OR%20OTHER%20DEALINGS%20IN%20THE%0ASOFTWARE." download="LICENSE.txt">开源许可 · MIT</a>
+        </div>
+        <div id="paused" hidden>
+          <p id="pause-route"></p>
+          <button class="chunk amber wide" id="resume"><canvas data-icon="play"></canvas>继续飞行</button>
+          <div class="duo"><button class="chunk" id="restart">重新飞行</button><button class="chunk" id="home">回到首页</button></div>
+        </div>
+        <div id="collection" hidden>
+          <div id="tabs" role="group" aria-label="选择航线"></div>
+          <article id="postcard">
+            <canvas id="view" aria-hidden="true"></canvas>
+            <div id="postmark" aria-hidden="true">已送达</div>
+            <h3 id="place"></h3><p id="letter"></p>
+          </article>
+          <p id="stats"></p>
+          <div class="duo" id="arrival-actions"><button class="chunk" id="retry">再飞一次</button><button class="chunk amber" id="next">下一站</button></div>
+          <button id="visit" class="chunk amber wide">飞往这里</button>
+        </div>
+      </section>
+    </div>
+    <div id="status" class="sr" aria-live="polite"></div>
+    <noscript>晚风邮差需要开启 JavaScript 才能起飞。</noscript>
+  </main>
+  <script>
+/* src/pixel.js */
+/* Dusk Post · tiny integer rasterizer. All coordinates are in artwork pixels. */
+(() => {
+  'use strict';
+  const round = Math.round;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const mod = (x, n) => ((x % n) + n) % n;
+  function seeded(seed) {
+    let s = seed | 0;
+    return (lo = 0, hi = 1) => {
+      s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+      return lo + s / 4294967296 * (hi - lo);
+    };
+  }
+  function mix(a, b, t) {
+    const v = parseInt(a.slice(1), 16), q = parseInt(b.slice(1), 16);
+    const ch = (n) => round(((v >> n) & 255) * (1-t) + ((q >> n) & 255) * t);
+    return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+  }
+  function sheet(w, h) {
+    const c = document.createElement('canvas');
+    c.width = round(w); c.height = round(h);
+    c.getContext('2d').imageSmoothingEnabled = false;
+    return c;
+  }
+  function draw(canvas) {
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    function rect(x, y, w, h, ink) {
+      ctx.fillStyle = ink;
+      ctx.fillRect(round(x),round(y),round(w),round(h));
+    }
+    function dot(x,y,ink) { rect(x,y,1,1,ink); }
+    function line(x0,y0,x1,y1,ink,weight=1) {
+      x0=round(x0);x1=round(x1);y0=round(y0);y1=round(y1);
+      const dx = Math.abs(x1-x0), sx = x0<x1 ? 1 : -1;
+      const dy = -Math.abs(y1-y0), sy = y0<y1 ? 1 : -1;
+      let err = dx+dy;
+      for (;;) {
+        rect(x0,y0,weight,weight,ink);
+        if(x0===x1 && y0===y1) break;
+        const e=2*err;
+        if(e>=dy){err+=dy;x0+=sx;}
+        if(e<=dx){err+=dx;y0+=sy;}
+      }
+    }
+    function path(coords, ink, weight=1) {
+      for(let i=2; i<coords.length;i+=2)
+        line(coords[i-2],coords[i-1],coords[i],coords[i+1],ink,weight);
+    }
+    // Scanline fill keeps every edge hard even when a sprite is enlarged.
+    function poly(v, ink) {
+      let lo=Infinity, hi=-Infinity;
+      for(let i=1;i<v.length;i+=2){lo=Math.min(lo,v[i]);hi=Math.max(hi,v[i]);}
+      for(let y=Math.floor(lo); y<=hi; ++y) {
+        const xs=[];
+        for(let i=0,j=v.length-2;i<v.length;j=i,i+=2) {
+          const a=v[i+1], b=v[j+1];
+          if((a>y)!==(b>y)) xs.push(round(v[i]+(y-a)*(v[j]-v[i])/(b-a)));
+        }
+        xs.sort((a,b)=>a-b);
+        for(let i=0;i<xs.length-1;i+=2)rect(xs[i],y,xs[i+1]-xs[i]+1,1,ink);
+      }
+    }
+    function oval(x,y,rx,ry,ink) {
+      rx=round(rx);ry=round(ry);
+      if(ry<=0){rect(x-rx,y,2*rx+1,1,ink);return;}
+      for(let j=-ry;j<=ry;j++) {
+        const r=round(rx*Math.sqrt(1-j*j/(ry*ry)));
+        rect(x-r,y+j,2*r+1,1,ink);
+      }
+    }
+    function stamp(img,x,y,s=1) {ctx.drawImage(img,round(x),round(y),round(s*img.width),round(s*img.height));}
+    function glint(x,y,r,ink) {
+      rect(x-r,y,2*r+1,1,ink);rect(x,y-r,1,2*r+1,ink);
+      if(r>2)rect(x-1,y-1,3,3,ink);
+    }
+    return {ctx,rect,dot,line,path,poly,oval,stamp,glint};
+  }
+  function rim(image, ink, size=1, drop=0) {
+    const out=sheet(image.width+size*2,image.height+size*2+drop);
+    const {ctx,stamp,rect}=draw(out);
+    for(let y=-size;y<=size+drop;y++)for(let x=-size;x<=size;x++) {
+      if(Math.abs(x)+Math.max(0,Math.abs(y-drop/2)-drop/2)<=size+.5) stamp(image,size+x,size+y);
+    }
+    ctx.globalCompositeOperation='source-in';
+    rect(0,0,out.width,out.height,ink);
+    ctx.globalCompositeOperation='source-over';stamp(image,size,size);
+    return out;
+  }
+  globalThis.Pixel = {round, clamp, mod, seeded, mix, sheet, draw, rim};
+})();
+  </script>
+  <script>
+/* src/lettering.js */
+/* Hand-lettered title, block type and HUD pictograms. */
+(() => {
+  'use strict';
+  const {draw, sheet, rim} = Pixel;
+  const indigo='#302039', paper='#fff6d6';
+  function title() {
+    const ink=sheet(123,28), {ctx,rect,path}=draw(ink);
+    let x=0;
+    const box=(a,b,w,h)=>rect(x+a,b,w,h,'white');
+    const bar=(v,n=3)=>path(v.map((p,i)=>i%2?p:x+p),'white',n);
+    // 晚: little sun, then the curved legs of 免
+    box(0,4,9,3);box(0,5,3,19);box(6,5,3,17);box(1,11,7,3);box(1,19,7,3);
+    bar([15,0,13,4,10,6]);box(15,2,9,3);bar([21,4,17,8]);
+    box(11,8,17,3);box(11,9,3,8);box(25,9,3,8);box(11,15,17,3);
+    bar([18,10,18,15,17,19,15,22,12,24,9,25]);
+    bar([21,17,21,23,22,25,26,25,27,24,27,21]);
+    // 风
+    x=33;box(3,1,20,4);box(3,3,4,14);bar([3,15,2,21,0,24],4);
+    bar([21,2,21,14,22,20,23,23,24,24,25,24,26,21],4);
+    bar([9,8,12,11,15,15,18,20]);bar([17,7,15,12,12,17,8,22]);
+    // 邮
+    x=66;box(0,5,15,3);box(0,7,3,18);box(12,7,3,18);box(1,13,13,3);box(0,21,15,3);box(6,0,3,23);
+    box(17,1,3,27);box(18,1,10,3);bar([25,3,24,7,22,10,25,13,26,16,26,18,24,20,21,20]);
+    // 差
+    x=99;bar([4,0,6,3]);bar([17,0,15,3]);box(1,4,22,3);box(2,9,20,3);
+    box(0,14,24,3);box(10,6,4,10);bar([8,14,6,18,3,21,0,23]);box(8,19,15,3);box(13,20,4,7);box(5,25,19,3);
+    ctx.globalCompositeOperation='source-atop';
+    rect(0,0,123,28,'#fff9df');rect(0,16,123,8,'#ffecb3');rect(0,24,123,4,'#ffdb94');
+    const mid=rim(ink,'#c45142',0,2);
+    const outlined=rim(mid,indigo,2,1);
+    const final=sheet(outlined.width+16,outlined.height+4);
+    const d=draw(final);
+    d.stamp(outlined,8,0);
+    d.glint(2,8,2,'#fff7b9');d.glint(140,25,2,'#fff5a7');
+    d.glint(7,32,3,'#fff7cd');d.glint(135,3,3,'#fff9cc');
+    return final;
+  }
+  const small={D:[30,17,17,17,17,17,30],U:[17,17,17,17,17,17,14],S:[15,16,16,14,1,1,30],K:[17,18,20,24,20,18,17],P:[30,17,17,30,16,16,16],O:[14,17,17,17,17,17,14],T:[31,4,4,4,4,4,4]};
+  function subtitle() {
+    const im=sheet(105,9),d=draw(im);
+    let x=20;
+    for(const c of 'DUSK POST'){
+      if(c===' '){x+=4;continue;}
+      small[c].forEach((row,i)=>{for(let j=0;j<5;j++)if(row&(16>>j))d.dot(x+j,i+1,paper);});x+=8;
+    }
+    for(let i=0;i<2;i++){
+      d.glint(i?92:12,4,3,'#ffdc80');
+      d.rect(i?98:0,4,7,1,'#ffecba');
+    }
+    return rim(im,'#563449',1,1);
+  }
+  function buttonText(){
+    const im=sheet(72,16),{rect,line,path}=draw(im);
+    const b=(...p)=>rect(...p,indigo),l=(p)=>path(p,indigo,2);
+    // 开 始 飞 行
+    b(1,1,14,2);b(0,7,16,2);b(10,2,2,14);l([4,2,4,10,3,12,1,14]);
+    l([21,0,19,9,23,13]);l([18,4,24,4,23,10,22,12,18,14]);
+    l([28,0,26,5,32,5]);l([31,2,33,6]);b(26,8,8,2);b(26,9,2,7);b(32,9,2,7);b(27,13,6,2);
+    l([38,1,44,1,44,6,45,10,47,13,49,14,51,14,51,12]);l([50,3,46,7,50,10]);
+    l([60,0,56,4]);l([60,5,56,9]);b(59,8,2,8);b(63,1,8,2);b(62,6,10,2);l([67,7,67,14,65,14]);
+    return im;
+  }
+  function icon(name, muted=false) {
+    const im=sheet(20,20),{rect:r,poly:p,line:l,path:b,dot,oval:o,glint}=draw(im);
+    const red='#d2423e', gold='#ffc147';
+    switch(name){
+      case 'sound':
+        p([2,7,6,7,10,3,11,3,11,17,10,17,6,13,2,13],indigo);
+        if(!muted){b([13,7,14,8,14,11,13,12],indigo,2);b([16,4,18,7,18,12,16,15],indigo,1);}
+        else{l(13,7,17,11,red,2);l(17,7,13,11,red,2);}break;
+      case 'help':b([4,6,4,4,6,2,11,2,13,4,13,7,9,10,9,11],indigo,3);r(9,15,3,3,indigo);break;
+      case 'pause':r(4,3,4,14,indigo);r(12,3,4,14,indigo);break;
+      case 'close':l(4,4,14,14,indigo,3);l(14,4,4,14,indigo,3);break;
+      case 'play':p([4,2,6,2,17,9,17,10,6,18,4,18],indigo);break;
+      case 'mail': case 'album':{
+        if(name==='album'){r(4,1,16,14,indigo);r(5,2,14,12,'#dc674c');r(1,4,17,13,indigo);}
+        const c=name==='mail'?'#ffd15c':'#fff4ce';
+        r(0,5,19,13,indigo);r(1,6,17,11,c);r(1,15,17,2,'#efa95a');
+        l(1,16,8,10,'#ba7047');l(17,16,10,10,'#ba7047');
+        b([1,6,8,12,10,12,17,6],indigo);b([2,6,9,11,16,6],'#fffce5');
+        o(9,12,2,2,red);r(8,11,2,1,'#ff9460');break;}
+      case 'check':b([2,9,7,14,16,4],indigo,3);break;
+      case 'back':b([10,4,4,10,10,16],indigo,2);r(5,10,12,2,indigo);break;
+      case 'home':p([1,10,10,2,19,10,16,10,16,18,4,18,4,10],indigo);r(8,12,4,6,paper);break;
+      case 'lock':o(10,8,5,6,indigo);o(10,8,3,4,'#fff1ce');r(3,8,15,10,indigo);r(9,11,3,4,gold);break;
+      case 'again':b([3,9,4,6,7,4,12,4,15,7,15,12,12,15,7,15,5,13],indigo,2);p([0,4,8,10,1,11],indigo);break;
+      case 'star':glint(10,10,7,indigo);glint(10,10,6,gold);break;
+    }
+    return im;
+  }
+  function replace(node,im){
+    node.width=im.width; node.height=im.height;
+    draw(node).stamp(im,0,0);
+  }
+  globalThis.PostType={title,subtitle,buttonText,icon,replace};
+})();
+  </script>
+  <script>
+/* src/sprites.js */
+/* The post plane and its passenger, drawn one layer at a time. */
+(() => {
+  'use strict';
+  const {sheet,draw,rim,round}=Pixel;
+  const ink='#311f38', wine='#732c43', rust='#a73238', red='#e74034', orange='#ff7042', sun='#ffba5e';
+  const snow='#fff7dc', shade='#ecc1a2', deep='#343053', slate='#63557a', light='#c4b7b2';
+  function aeroplane(frame, blink) {
+    const im=sheet(128,88),{poly:p,rect:r,path:b,line:l,oval:o,dot,ctx}=draw(im);
+    const wave=Math.sin(frame*Math.PI/4);
+    // Far airfoil, wheel and struts
+    p([74,53,94,41,105,41,106,44,97,56],ink);
+    p([80,51,95,43,104,43,93,52],orange);l(93,45,103,45,red,2);
+    l(87,64,93,75,ink,3);o(95,75,5,6,ink);o(96,75,3,4,deep);o(97,74,1,2,light);
+    // A long ribbon with a swallowtail end
+    const t=round(3*wave),t2=round(2*Math.cos(frame*Math.PI/4));
+    p([56,34,45,34,35,29+t2,27,28+t2,14,31+t,7,29+t,10,34+t,6,37+t,15,39+t,28,36+t2,34,37+t2,44,42,56,43],ink);
+    p([55,36,44,36,34,31+t2,27,30+t2,14,33+t,10,32+t,12,35+t,9,36+t,15,37+t,28,34+t2,34,35+t2,44,40,55,41],red);
+    b([15,33+t,29,30+t2,34,31+t2,43,36,52,37],orange);
+    b([26,34+t2,34,34+t2,43,39,50,40],rust);
+    // Tailplane
+    p([20,53,15,40,17,38,25,38,28,40,37,50,44,52],ink);
+    p([21,51,17,41,18,40,24,40,34,51],red);r(19,41,6,2,orange);
+    p([19,45,28,45,30,47,20,47],snow);
+    // The rabbit's ears and small, turned-up aviator cap
+    p([56,24,43,15,38,10,37,5,39,3,46,3,54,7,63,16],ink);
+    p([55,21,43,13,40,9,39,6,40,5,46,5,53,9,62,18],snow);
+    p([57,20,43,9,43,8,48,8,58,16],'#ff987b');
+    p([61,16,51,6,51,2,53,0,58,0,62,3,68,14],ink);
+    p([63,15,53,6,53,3,54,2,57,2,61,5,66,14],snow);
+    l(56,5,63,13,'#f39882',2);
+    o(63,28,17,16,ink);o(63,28,15,14,'#a65133');
+    p([53,18,58,15,66,15,75,20,69,22,63,18,57,19],'#e99549');
+    // Cream cheeks, pink blush and mouth
+    o(70,31,13,12,ink);o(74,34,11,9,ink);o(69,32,13,10,snow);o(75,34,8,7,snow);
+    p([58,30,65,27,63,36,67,39,77,40,74,42,64,42,58,38],shade);
+    r(67,34,5,2,'#ff9c87');r(68,33,3,1,'#ffb28d');
+    if(blink)b([72,31,74,30,76,31],ink);else{r(73,28,3,5,ink);dot(73,28,snow);}
+    b([80,33,81,33,80,34,80,35,78,36,77,35],ink);dot(81,35,ink);
+    // Leather earpiece, strap and brass goggles
+    o(57,31,7,8,ink);o(57,31,5,6,'#8a4732');o(58,30,4,4,'#d88742');o(58,30,2,2,'#743537');r(57,28,3,1,sun);
+    l(49,24,67,19,ink,4);l(49,25,67,20,'#ed9943',2);
+    o(77,19,6,7,ink);o(77,18,5,5,'#fca748');o(78,18,3,4,'#396883');b([78,15,79,16,79,18],'#b0f9f2');
+    o(67,19,8,8,ink);o(67,19,7,6,'#f7a442');o(67,19,5,5,ink);o(67,19,4,4,'#42839a');
+    p([63,18,65,16,70,16,66,21,63,21],'#80d7d3');l(64,18,66,16,'#feffdc',2);dot(67,21,snow);
+    // Scarf knot and jacket
+    o(63,43,14,5,ink);o(63,43,12,3,red);b([53,42,59,43,68,43,74,42],orange);
+    o(51,40,4,4,ink);o(51,40,3,2,red);o(65,49,13,5,'#945239');
+    // Cockpit glass
+    p([79,48,79,38,81,36,85,36,90,42,92,52],ink);
+    p([81,47,81,39,83,38,85,39,89,47],'#71bfd1');l(82,40,84,39,snow);l(82,43,85,41,'#c8f8e1');
+    // Fuselage, bright cowling and stripe
+    p([17,51,34,49,46,47,63,47,77,47,84,44,96,44,101,46,106,53,106,62,101,69,91,72,74,73,53,68,35,62,20,58],ink);
+    p([19,52,46,49,77,49,85,46,96,46,100,48,104,53,104,61,100,67,91,70,74,71,54,66,36,60,21,56],rust);
+    p([20,52,47,49,77,49,85,46,96,46,100,48,102,55,97,63,87,66,71,67,52,63,22,56],red);
+    p([28,52,47,49,77,49,85,46,95,46,96,49,83,51,73,53,41,53],orange);
+    r(84,47,11,1,sun);r(45,50,8,1,sun);
+    p([27,54,57,55,80,56,93,54,93,57,80,60,57,58,32,56],snow);
+    // Airmail insignia
+    r(57,52,14,10,wine);r(58,53,12,8,'#ffeac3');b([58,53,63,57,64,57,69,53],rust);l(58,60,62,57,'#de9463');l(65,57,69,60,'#de9463');
+    p([5,54,8,52,24,51,30,54,22,57,7,57],ink);r(8,54,15,2,red);r(10,53,11,1,orange);
+    o(73,48,5,3,ink);o(73,47,4,2,snow);r(73,47,1,2,shade);
+    // Motor housing
+    p([92,45,98,45,104,49,107,56,105,64,100,69,91,71,94,65,95,53],ink);
+    p([95,46,99,47,103,51,105,56,103,64,99,68,94,69,97,61,97,53],deep);
+    p([96,47,99,48,102,51,104,57,98,56],slate);l(97,48,100,50,light);
+    b([91,46,93,52,93,62,91,68],'#ffbd4a',2);b([90,46,92,52,92,60],'#fff29a');
+    for(let i=0;i<3;i++){r(79+4*i,52,2,3,wine);r(79+4*i,52,2,1,ink);}
+    // Near landing gear
+    l(75,69,77,78,ink,3);l(86,70,79,78,ink,2);o(78,79,6,6,ink);o(79,79,4,4,slate);o(79,79,3,3,deep);o(79,79,2,2,light);r(78,78,2,1,snow);
+    // Forward wing, white band
+    p([22,70,47,62,62,60,75,60,78,63,68,67,41,74,23,74,20,72],ink);
+    p([24,70,51,63,61,62,74,62,65,66,42,72,24,72],red);
+    b([26,70,51,63,62,62,73,62],orange,2);b([30,69,54,63,61,62],sun);
+    p([35,68,41,66,48,70,42,72],snow);r(23,71,15,1,orange);
+    // Propeller and hub
+    const f=frame%4, q=[21,15,5,16][f], u=[-2,2,5,-4][f];
+    ctx.globalAlpha=.32;o(109,57,4,22,'#ffefbf');ctx.globalAlpha=1;
+    for(const s of [-1,1]){
+      const x=108+s*u,y=56+s*q;
+      l(108,56,x,y,ink,3);l(109,56,x+1,y,slate,1);r(x,y,3,3,sun);r(x,y,3,1,snow);
+    }
+    o(109,57,5,4,ink);o(110,57,3,3,'#ff9b36');r(109,55,3,2,'#ffed98');
+    return im;
+  }
+  const planeFrames=new Map();
+  function plane(t){
+    const i=Math.floor(t*16)%8, shut=(t%4.3>4.16), k=i+8*shut;
+    if(!planeFrames.has(k)) planeFrames.set(k,aeroplane(i,shut));
+    return planeFrames.get(k);
+  }
+  function storm(){
+    const a=sheet(54,34),{oval:o,rect:r,poly:p,line:l}=draw(a);
+    const c='#4a447f';
+    o(11,18,9,8,c);o(25,12,13,11,c);o(38,14,8,8,c);o(44,20,8,6,c);r(10,15,35,12,c);
+    o(12,16,9,6,'#756bb4');o(25,10,11,8,'#756bb4');o(38,14,7,6,'#756bb4');o(44,19,6,4,'#756bb4');
+    o(25,14,13,8,c);o(37,18,6,5,c);l(18,6,23,3,'#b598d7',2);r(24,3,5,1,'#e0b8e2');
+    l(17,14,21,16,'#fff4dd',2);l(34,14,30,16,'#fff4dd',2);r(20,17,2,2,'#ffd99b');r(31,17,2,2,'#ffd99b');
+    p([25,22,32,22,28,26,32,26,22,34,25,28,21,28],'#ffbe41');l(26,23,23,27,'#fff9b8');
+    return rim(a,'#322440');
+  }
+  function windGate(){
+    const a=sheet(32,50),{oval:o,ctx,poly:p,glint:g}=draw(a);
+    o(16,25,14,24,'#22647e');o(16,25,13,23,'#59fcdd');o(16,25,11,21,'#fffdd4');
+    ctx.globalCompositeOperation='destination-out';o(16,25,10,20,'#ffffff');ctx.globalCompositeOperation='source-over';
+    for(let i of [7,14]){p([i,17,i+3,17,i+10,25,i+3,33,i,33,i+6,25],'#217b89');p([i,18,i+2,18,i+8,25,i+2,31,i,31,i+5,25],'#89ffdf');}
+    g(4,14,3,snow);g(27,37,2,snow);return a;
+  }
+  const letter=rim(PostType.icon('mail'),'#ffdd67',1);
+  globalThis.PostSprites={plane,letter,cloud:storm(),ring:windGate()};
+})();
+  </script>
+  <script>
+/* src/islands.js */
+/* Original scenery: roofs, lights, airmail stations and wind-carved islands. */
+(() => {
+  'use strict';
+  const {sheet, draw, round, seeded}=Pixel;
+  const ink='#332541', wine='#8d3742', deep='#432945', plum='#663650', rose='#aa5360', hot='#ed6746', peach='#ffac59', ivory='#ffe8ae', white='#fff7d8';
+  const leaf=['#262844','#323452','#345260','#54825b','#9aaf51','#f5ce60'];
+  const flowers=['#f46b51','#ffb944','#fceba4','#ff9884'];
+  function pine(d,x,y,h,c=leaf){
+    const {poly:p,rect:r,line:l}=d;
+    r(x-1,y-h*.68,3,h*.68,c[0]);
+    for(let j=0;j<4;j++){
+      const a=y-h+j*h*.165, w=round(h*(.11+j*.032)), b=a+h*.38;
+      p([x,a,x+w,b-3,x+2,b-4,x+4,b,x-w,b-1],c[0]);
+      p([x,a,x+w-1,b-6,x+1,b-8,x+1,b-5,x-w+3,b-5],c[1]);
+      if(w>=5)l(x,a+1,x+w-2,b-7,c[2]);
+    }
+  }
+  function bush(d,x,y,size,rng,c=leaf){
+    const {rect,oval}=d;
+    for(let j=0;j<8;j++){
+      const bx=round(x+rng(-.72,.72)*size),by=round(y-rng(0,.6)*size);
+      const rad=round(rng(.31,.65)*size);
+      oval(bx,by,rad,rad*.86,c[1]);oval(bx,by-2,rad,rad*.75,c[2]);
+      oval(bx+1,by-rad*.48,rad*.78,rad*.4,c[3]);
+      for(let i=0;i<rad*1.6;i++){
+        const h=rng(-.85,.85);
+        rect(bx+h*rad,by-Math.sqrt(1-h*h)*rad+rng(-1,3),rng(1,4),rng(1,3),c[rng()<.78?4:5]);
+      }
+    }
+  }
+  function house(d,x,y,s=1,flip=false){
+    const {ctx,rect:r,poly:p,path:b,line:l,oval:o}=d;
+    ctx.save();ctx.translate(round(x),round(y));ctx.scale(flip?-s:s,s);
+    // timber, plaster, eaves and a glowing round window
+    r(-15,-21,32,21,ink);r(-14,-20,16,19,'#aa5350');r(2,-20,14,19,'#ffd083');
+    p([1,-20,8,-31,16,-20],ivory);
+    for(let i=-17;i<-2;i+=4)r(-14,i,15,1,'#844355');
+    r(-13,-31,6,17,deep);r(-12,-30,3,7,rose);r(-14,-32,8,2,ink);r(-13,-32,6,1,peach);
+    p([-20,-17,-10,-32,9,-32,20,-17,16,-17,8,-27,2,-17],ink);
+    p([-18,-19,-9,-31,8,-31,0,-19],'#c3443a');
+    p([-16,-21,-9,-31,8,-31,1,-21],hot);
+    for(let i=0;i<4;i++)l(-10-2*i,-29+3*i,6-2*i,-29+3*i,'#b53a3b');
+    for(let i=0;i<3;i++)l(-7+6*i,-30,-10+6*i,-25,'#ff8950');
+    b([-9,-31,8,-31,18,-18],peach,2);l(8,-28,1,-18,white);
+    o(8,-20,4,4,deep);o(8,-20,3,3,peach);o(8,-20,2,2,white);r(8,-22,1,5,rose);r(6,-20,5,1,rose);
+    r(-12,-13,9,9,deep);r(-11,-12,7,7,'#ffac49');r(-11,-12,7,3,ivory);r(-8,-12,1,7,plum);r(-11,-9,7,1,plum);
+    r(-13,-5,11,2,ink);r(-13,-5,10,1,peach);
+    r(5,-13,8,13,plum);r(6,-12,6,11,deep);r(7,-11,4,4,'#ffa345');r(7,-11,4,2,white);r(10,-5,1,1,ivory);
+    r(3,-15,13,3,ink);for(let i=0;i<6;i++)r(3+i*2,-15,2,3,i%2?white:hot);
+    r(2,-1,14,2,'#9e5653');r(3,-1,12,1,ivory);
+    ctx.restore();
+
+  }
+  function lighthouse(d,x,y,scale=1){
+    const {ctx,rect:r,poly:p,line:l,oval:o}=d;
+    ctx.save();ctx.translate(round(x),round(y));ctx.scale(scale,scale);
+    p([-12,0,-7,-51,7,-51,12,0],deep);
+    p([-11,0,-6,-50,6,-50,10,0],rose);
+    p([-10,-1,-6,-50,2,-50,4,-1],ivory);
+    p([-10,-1,-6,-50,-3,-50,-5,-1],white);
+    for(let i=0;i<2;i++){
+      const a=-44+i*23,w=6+i*2;
+      p([-w,a,w,a,w+1,a+10,-w-1,a+10],'#ab3940');p([-w,a,1,a,2,a+10,-w-1,a+10],hot);l(-w,a,-w-1,a+9,'#ff8053',2);
+    }
+    for(let i=0;i<3;i++){r(-2,-42+i*11,3,5,deep);r(-2,-42+i*11,1,4,peach);}
+    r(-3,-9,6,9,deep);r(-2,-7,3,7,plum);r(-11,-2,23,2,deep);
+    r(-10,-52,21,3,ink);r(-9,-52,19,1,peach);r(-6,-62,13,10,ink);r(-5,-61,11,9,'#ff993f');r(-5,-61,7,8,'#ffdf66');r(-4,-61,3,8,white);r(1,-61,1,9,deep);
+    r(-10,-57,21,1,plum);for(let i=-10;i<=10;i+=5)r(i,-57,1,6,plum);
+    p([-9,-62,-3,-69,0,-70,3,-69,9,-62],ink);p([-7,-63,0,-70,7,-63],hot);l(-7,-63,-1,-69,peach);
+    r(-9,-63,19,2,deep);r(0,-75,1,6,ink);o(0,-75,1,1,hot);
+    ctx.restore();
+  }
+  function island(seed,w,kind){
+    const rng=seeded(700+seed),im=sheet(w+30,184),d=draw(im);
+    const {poly:p,rect:r,line:l,ctx}=d;
+    ctx.translate(15,100);
+    const h=Math.min(63,w*.53);
+    // Floating basalt shelf. Long hanging columns break up the silhouette.
+    for(let x=0;x<w;){
+      const a=Math.sin(x/w*Math.PI),dx=round(rng(4,11)),dy=round((.6+.4*rng())*a*h+4);
+      const c=rng();
+      p([x,-2,x+dx,-2,x+dx,dy*.76,x+dx/2,dy,x,dy*.87],c>.65?deep:ink);
+      p([x,-1,x+dx*.5,-1,x+dx*.3,dy*.72,x,dy*.9],c>.6?plum:deep);
+      p([x,0,x+dx,0,x+dx*.5,dy*.3,x,dy*.4],c>.67?rose:plum);
+      if(rng()<.3)r(x+1,dy+3,2,3,deep);
+      x+=dx-1;
+    }
+    for(let i=0;i<14;i++){
+      const x=rng(6,w-5),h=rng(8,30);
+      pine(d,x,0,h);
+    }
+    if(kind==='light'){
+      lighthouse(d,w*.52,-2);house(d,w*.78,-1,.83,true);
+    }else if(kind==='port'){
+      house(d,w*.37,-1,1.55);house(d,w*.65,0,.85);
+      r(w*.8,-43,1,44,deep);p([w*.8+1,-42,w*.8+16,-39,w*.8+1,-35],hot);r(w*.8,-36,8,1,peach);
+    }else if(kind==='tower'){
+      lighthouse(d,w*.5,-2,.62);
+    }else if(kind==='grove'){
+      for(let i=0;i<6;i++)pine(d,rng(9,w-12),-1,rng(20,52));
+    }else house(d,w*.53,-1,1,true);
+    r(0,-1,w,5,leaf[1]);
+    for(let x=0;x<w;x+=3){
+      const h=round(rng(0,4));r(x,-h,4,h+4,leaf[3]);r(x,-h,4,2,leaf[5]);
+      if(rng()<.23){const y=rng(8,26);l(x,1,x-1,y,leaf[3]);r(x-2,y-3,3,3,leaf[4]);}
+    }
+    for(let i=0;i<9;i++)bush(d,rng(1,w-1),1,rng(2,7),rng);
+    return im;
+  }
+  function coast(side,seed){
+    const im=sheet(240,160),d=draw(im),{rect:r,poly:p,line:l,oval:o,ctx}=d, rng=seeded(400+seed);
+    if(side==='right'){ctx.translate(240,0);ctx.scale(-1,1);}
+    function ground(x){return round(83+.28*x+6*Math.sin(x/30)+Math.max(0,x-120)*.2);}
+    // Layered woodland and a bright grassy edge
+    for(let i=0;i<24;i++){const x=rng(0,144);pine(d,x,ground(x),rng(27,85)*(1-x/225),['#37304f','#4c4161','#8d6264']);}
+    for(let i=0;i<17;i++){const x=rng(0,132);bush(d,x,ground(x),rng(10,23),rng);}
+    if(side==='left'){
+      house(d,63,ground(63)-2,2);
+      r(110,51,2,ground(110)-51,ink);r(110,51,1,ground(110)-51,peach);
+      o(111,51,2,2,peach);p([112,54,136,59,127,62,132,66,112,65],wine);p([112,54,135,59,126,61,131,64,112,63],hot);r(114,55,3,9,ivory);
+      // Roadside letter box
+      const xx=139,yy=ground(139);
+      r(xx-2,yy-18,5,19,ink);r(xx,yy-17,2,15,rose);r(xx-8,yy-29,18,16,ink);o(xx,yy-29,8,4,ink);
+      r(xx-6,yy-28,14,13,'#ab3442');o(xx,yy-28,7,4,hot);r(xx,yy-28,8,13,hot);r(xx+1,yy-27,6,2,ink);r(xx+2,yy-22,5,3,ivory);
+    }else{
+      lighthouse(d,69,ground(69),1.23);house(d,105,ground(105),1.12,false);
+    }
+    for(let i=0;i<20;i++){
+      const x=rng(0,196),y=ground(x);
+      l(x,y-12,x,y,deep,3);l(x+1,y-12,x+1,y-3,rose);l(x,y-10,x+20,ground(x+20)-10,plum,2);
+    }
+    for(let x=0;x<240;x++){
+      const y=ground(x)+round(rng(-2,2));r(x,y,1,160-y,leaf[0]);r(x,y,1,rng(7,16),leaf[2]);r(x,y,1,rng(3,7),leaf[3]);r(x,y,1,rng(1,4),leaf[5]);
+    }
+    for(let i=0;i<32;i++){
+      const x=rng(0,214);bush(d,x,ground(x)+rng(9,25),rng(7,19),rng);
+    }
+    for(let i=0;i<9;i++){const x=rng(0,36);pine(d,x,ground(x)+8,rng(29,86));}
+    for(let i=0;i<75;i++){
+      const x=rng(0,220),y=ground(x)+rng(5,42),h=rng(5,15),c=flowers[Math.floor(rng(0,flowers.length))];
+      l(x,y,x+3,y-h,leaf[4]);r(x+1,y-6,4,2,leaf[3]);r(x+2,y-h,3,2,c);r(x+3,y-h-1,1,1,ivory);
+    }
+    for(let i=0;i<12;i++){const x=rng(0,134);bush(d,x,166,rng(8,20),rng,['#201f39','#292540','#322948','#4e3754','#644354','#b56558']);}
+    return im;
+  }
+  function terminal(){
+    const a=sheet(652,152),d=draw(a),{rect:r,poly:p,line:l}=d,random=seeded(844);
+    for(let i=0;i<45;i++)pine(d,random(140,650),86,random(19,65));
+    house(d,174,86,2.2);lighthouse(d,257,86);house(d,307,86,1.45);house(d,360,86,.85,true);
+    r(50,43,2,42,deep);p([52,43,78,47,75,52,52,50],hot);r(53,44,6,7,white);r(65,46,4,5,ivory);
+    for(let i=0;i<65;i++)bush(d,random(130,650),88,random(3,11),random);
+    r(2,87,650,65,deep);r(0,86,652,6,'#f0aa54');r(0,86,652,2,ivory);r(4,92,648,2,plum);
+    for(let i=0;i<652;i+=19){l(i+7,95,i+1,105,rose,3);r(i+8,98,2,2,peach);}
+    for(let i=0;i<54;i++)bush(d,random(0,652),133,random(10,30),random);
+    return a;
+  }
+  globalThis.PostIslands={coast, island, terminal};
+})();
+  </script>
+  <script>
+/* src/world.js */
+/* Palette studies for the five mail routes. The landscape is cached in
+   independent layers so only the moving shapes are painted during play. */
+(() => {
+  'use strict';
+  const {draw,sheet,round,mod,clamp,seeded,mix}=Pixel;
+  const palettes=[
+    { sky:['#5484c8','#91b8de','#ffac99','#ffd17c','#ffdc86'], cloud:['#a978a1','#dd8392','#fc9a83','#ffbf8c','#ffe4ab'],sea:['#ed8f75','#755691','#443d75'], ridge:['#e78c75','#bd6773','#814e72','#513758'],sun:'#fffaca',shade:'#fcac68'},
+    { sky:['#257eb3','#5ec5d3','#89e4ce','#ffe1a6','#ffeab3'], cloud:['#508fba','#70bdcd','#a9e2df','#fff0c6','#fffce6'],sea:['#57b9b1','#2e96ae','#175f88'], ridge:['#85b8ac','#388d97','#366689','#273a63'],sun:'#fffbe3',shade:'#dfcd8b'},
+    { sky:['#624d9b','#b577b2','#f78694','#ffa979','#ffd495'], cloud:['#664b8b','#945589','#e47586','#ff9a7e','#ffd08f'],sea:['#c56587','#694480','#342c5c'], ridge:['#d47a88','#a2507a','#783e6c','#483259'],sun:'#fff4bb',shade:'#fa825d'},
+    { sky:['#14173e','#393776','#6255a2','#9c73b4','#ef94a3'],cloud:['#2c285e','#40377c','#634c94','#846aa7','#be91cb'],sea:['#745899','#303067','#191938'],ridge:['#855a9e','#5b4584','#363467','#241f47'],sun:'#fff4dc',shade:'#aec3ff'},
+    { sky:['#4363a3','#979ddd','#f0a9c0','#ffcc8b','#fff4bb'],cloud:['#76649a','#bb80a2','#ee9c9f','#ffd399','#fff5c4'],sea:['#e88483','#5e608d','#303769'],ridge:['#b77e94','#8d608d','#56477c','#2d2d56'],sun:'#fffacc',shade:'#ffc26d'}
+  ];
+  function gradient(d,y0,y1,colors,w){
+    for(let y=y0;y<y1;y++){
+      const v=(colors.length-1)*(y-y0)/(y1-y0),i=Math.floor(v);
+      d.rect(0,y,w,1,mix(colors[i],colors[i+1],v-i));
+    }
+  }
+  // Eroded, sunlit edges on a cluster of cumulus clouds.
+  function cloud(d,rng,x,y,w,h,pal,side=1){
+    const {oval,rect,ctx}=d;
+    ctx.save();ctx.translate(round(x),round(y));ctx.scale(side,1);
+    const parts=[];
+    for(let i=0;i<32;i++){
+      const tx=rng(-.5,.5),ty=Math.pow(1-Math.abs(tx)*1.98,1.28);
+      const ry=h*(.12+rng(.07,.26)*ty),rx=ry*rng(.9,2.25);
+      const cy=-rng(.1,.78)*h*ty;
+      parts.push([round(tx*w),round(cy),round(rx),round(ry)]);
+    }
+    parts.push([-w*.06,-h*.54,h*.41,h*.48],[w*.08,-h*.39,h*.38,h*.31]);
+    for(const [a,b,rx,ry] of parts)oval(a,b,rx,ry,pal[4]);
+    for(const [a,b,rx,ry] of parts)oval(a-2,b+Math.max(1,h*.045),rx,ry,pal[3]);
+    for(const [a,b,rx,ry] of parts){
+      const v=round(Math.max(2,ry*.32));oval(a-v,b+v,rx,ry*.92,pal[2]);
+    }
+    for(let i=0;i<21;i++){
+      const tx=rng(-.48,.48),u=1-Math.abs(tx)*2,k=rng(.11,.34),v=h*k*u;
+      oval(tx*w,-v*.47,v*1.9+4,v+1,pal[1]);
+    }
+    for(let i=0;i<24;i++){
+      const tx=rng(-.45,.45),v=h*rng(.06,.2)*(1-Math.abs(tx));
+      oval(tx*w,v*.2,v*1.8+5,v,pal[0]);
+    }
+    for(let i=0;i<38;i++){
+      const a=rng(-.57,.57),v=rng(.04,.24)*h;
+      rect(a*w,v,rng(4,w*.17),rng(1,3),pal[rng()<.5?1:0]);
+    }
+    ctx.restore();
+  }
+  function sky(w,p,route,menu){
+    const c=sheet(w,360),d=draw(c),{ctx,rect,oval,dot,glint}=d, rng=seeded(867+route);
+    const portrait=w<380, horizon=256;
+    const sx=round(w*(portrait?.75:.758)),sy=route===3?104:menu?portrait?209:201:180;
+    const radius=round(Math.min(38,w*.108)*(route===3?.67:1));
+    gradient(d,0,horizon,p.sky,w);
+    const halo=ctx.createRadialGradient(sx,sy,radius*.65,sx,sy,178);
+    halo.addColorStop(0,p.sun+'cd');halo.addColorStop(.31,p.shade+'7d');halo.addColorStop(1,p.shade+'00');
+    rect(0,0,w,256,halo);
+    for(let i=0;i<w*(route===3?.62:.093);i++){
+      const x=rng(0,w),y=rng(2,route===3?204:115);
+      ctx.globalAlpha=rng(.25,.88);if(i%12===0)glint(x,y,1,p.sun);else dot(x,y,p.sun);
+    }
+    ctx.globalAlpha=1;
+    for(let i=0;i<39;i++){
+      const y=rng(55,249),x=rng(-12,w+7);
+      ctx.globalAlpha=rng(.12,.35);rect(x,y,rng(4,49),rng(1,3),p.cloud[4]);
+      rect(x+rng(-16,16),y+3,rng(3,28),1,p.cloud[4]);
+    }
+    ctx.globalAlpha=.2;oval(sx,sy,radius+5,radius+5,p.sun);ctx.globalAlpha=1;
+    if(route===3){
+      const moon=sheet(radius*2+1,radius*2+1),m=draw(moon);
+      m.oval(radius,radius,radius,radius,p.sun);
+      m.ctx.globalCompositeOperation='destination-out';
+      m.oval(radius-8,radius-5,radius-3,radius-3,p.sun);
+      d.stamp(moon,sx-radius,sy-radius);
+    }
+    else {
+      oval(sx,sy,radius,radius,p.sun);
+      for(let i=0;i<6;i++){
+        ctx.globalAlpha=.23+i*.075;rect(sx-radius,sy+radius*(.22+i*.135),radius*2,1+(i>2),p.sky[3]);
+      }
+    }
+    ctx.globalAlpha=1;
+    gradient(d,horizon,360,p.sea,w);
+    for(let y=horizon; y<360;y++){
+      const delta=12+(y-horizon)*.55;
+      ctx.globalAlpha=.36;
+      rect(sx-delta+rng(-6,6),y,delta*2,1,p.shade);
+      for(let j=0;j<w/30;j++){
+        const x=rng(-30,w),l=rng(1,17);
+        ctx.globalAlpha=rng(.09,.44);rect(x,y,l,1,p.sea[rng()<.55?2:0]);
+      }
+      ctx.globalAlpha=rng(.37,.98);rect(sx-delta+rng(-8,delta*1.7),y,rng(5,delta),1,p.sun);
+    }
+    ctx.globalAlpha=1;
+    return {c,sx,sy};
+  }
+  function banks(w,p,route,menu){
+    // Keep the ends of each cloud intact as the camera moves. The longest
+    // route scrolls the sky by 166 pixels; the title sways by only four.
+    const c=sheet(w+(menu?10:200),360),d=draw(c),rng=seeded(6061+route),pal=p.cloud;
+    if(menu)d.ctx.translate(5,0);
+    const size=Math.min(1.4,w/560);
+    // Three staggered banks leave a quiet patch of sky behind the title.
+    const specs=[[-.05,112,198,78],[.07,197,186,54],[.31,248,223,35],[.48,231,132,36],[.57,222,132,19],[.99,176,190,66],[1,65,149,66],[.88,79,115,17],[.1,71,116,16]];
+    if(!menu)specs.push([.38,95,158,30],[.66,146,120,19]);
+    for(const [u,v,b,h] of specs){
+      cloud(d,rng,u*w,v+4*route-6,b*size,h*(.53+.47*size),pal,u<.52?1:-1);
+    }
+    if(!menu){
+      cloud(d,rng,w+108,105,157,32,pal,-1);
+      cloud(d,rng,w+161,207,204,66,pal,-1);
+      cloud(d,rng,w+68,237,130,37,pal,-1);
+    }
+    for(let i=0;i<23;i++){
+      const x=rng(-80,w),y=rng(177,248),l=rng(8,69);
+      d.ctx.globalAlpha=rng(.25,.7);d.rect(x,y,l,1,pal[3]);d.rect(x+rng(1,15),y+2,l*.73,1,pal[4]);
+    }
+    d.ctx.globalAlpha=1;
+    return c;
+  }
+  function mountains(w,p,layer,seed){
+    const c=sheet(w,360),d=draw(c),rng=seeded(601*layer+seed+73);
+    const y=260+layer*13,heights=[];
+    const nx=Math.round(w/24),values=Array.from({length:nx},()=>rng(.05,1));
+    let rough=0;
+    for(let x=0;x<w;x++){
+      const n=x/w,k=n*nx,i=Math.floor(k),frac=k-i;
+      const ridge=values[i]*(1-frac)+values[(i+1)%nx]*frac;
+      rough=rough*.77+rng(-1.4,1.4);
+      const mask=clamp((Math.abs(n-.732)-.039)*8,0,1);
+      const peak=(.22+ridge*.46+.15*Math.sin(18*n+3*layer)+.12*Math.cos(48*n+seed))*(1+.32*Math.cos(6.28*n));
+      const h=round(Math.max(0,(65-layer*5)*peak*mask+rough));heights.push(h);
+      const color=p.ridge[layer];
+      d.rect(x,y-h,1,h,color);
+      if(h>3&&x%3!==0)d.rect(x,y-h,1,rng(1,4),color);
+      if(layer>0 && h>11 && rng()<.27){
+        const hh=round(rng(2,7));d.rect(x,y-h-hh,1,hh,color);d.rect(x-1,y-h-hh+3,3,hh-1,color);
+      }
+      if(h>6){d.ctx.globalAlpha=.3;d.rect(x,y,1,h*rng(.11,.3),color);d.ctx.globalAlpha=1;}
+    }
+    for(let i=0;i<w*.24;i++){
+      const x=Math.floor(rng(0,w)),h=heights[x];
+      if(h<7)continue;
+      const yy=round(y-rng(2,h*.65));
+      d.ctx.globalAlpha=rng(.26,.81);d.rect(x,yy,rng(1,3),1,p.cloud[4]);
+      if(layer===2&&i%2===0)d.rect(x,y+rng(3,10),rng(2,4),1,p.cloud[2]);
+    }
+    d.ctx.globalAlpha=1;
+    return c;
+  }
+  function cache(w,route,menu){
+    const p=palettes[route],base=sky(w,p,route,menu),clouds=banks(w,p,route,menu);
+    const hills=[0,1,2].map(i=>mountains(w,p,i,route+1));
+    const rng=seeded(324),twinkles=Array.from({length:round(w/14)},()=>[rng(6,w),rng(8,155),rng(0,7)]);
+    const waves=Array.from({length:50},()=>[rng(-1,1),rng(258,360),rng(0,7)]);
+    const assets={light:PostIslands.island(52,98,'light'),grove:PostIslands.island(41,64,'grove'),tiny:PostIslands.island(24,52,'house'),port:PostIslands.island(304,131,'port'),tower:PostIslands.island(125,66,'tower')};
+    const left=menu?PostIslands.coast('left',4):null,right=menu?PostIslands.coast('right',3):null;
+    const pad=menu?null:PostIslands.terminal();
+    // Repeating layers support arbitrarily long flights on a narrow screen.
+    function track(d,img,x){
+      x=round(mod(x,w));d.stamp(img,-x,0);if(x)d.stamp(img,w-x,0);
+    }
+    function land(d,key,x,y,z,t,opacity=1){
+      const img=assets[key];
+      if(x<-img.width*z||x>w+img.width*z)return;
+      d.ctx.globalAlpha=opacity;
+      d.stamp(img,x-img.width*z/2,y-100*z,z);
+      if(key==='light'||key==='tower'){
+        const u=x+(key==='light'?1:0),v=y-(key==='light'?57:35)*z;
+        d.ctx.globalAlpha=opacity*(.64+.3*Math.sin(t*1.9));d.glint(u,v,round(4*z),'#fffecb');
+      }
+      d.ctx.globalAlpha=1;
+    }
+    function paint(d,t,flight=null){
+      const {ctx,stamp,glint,rect,line}=d,dist=flight?.distance||0;
+      stamp(base.c,0,0);
+      for(const [x,y,a] of twinkles){
+        const k=Math.sin(t*1.6+a);if(k<.38)continue;
+        ctx.globalAlpha=k*.87;glint(x,y,k>.91?2:1,p.sun);
+      }
+      ctx.globalAlpha=1;
+      stamp(clouds,menu?Math.sin(t*.16)*4-5:-dist*.036,0);
+      for(const [xx,yy,a] of waves){
+        const k=.48+.46*Math.sin(t*2.5+a);ctx.globalAlpha=k;
+        rect(base.sx+xx*(2+yy-217)+Math.sin(t+a)*3,yy,round(k*8),1,p.sun);
+      }
+      ctx.globalAlpha=1;
+      for(let i=0;i<3;i++)track(d,hills[i],dist*[.065,.12,.19][i]);
+      for(let i=0;i<5;i++){
+        const x=w*.59+Math.sin(t*.17+i*.14)*14+(i-2)*10,y=192+Math.abs(i-2)*5+Math.cos(i+t)*2;
+        const j=Math.sin(t*4+i*2)>0?1:-1;line(x-2,y-j,x,y,p.ridge[2]);line(x,y,x+2,y-j,p.ridge[2]);
+      }
+      if(menu){
+        const s=Math.min(1,w/505);
+        land(d,'tower',w*.492,248+Math.cos(t)*1.6,.53*s,t,.78);
+        land(d,'grove',w*.135,197+Math.cos(t+.9)*2,.45*s,t,.71);
+        land(d,'tiny',w*.87,126+Math.sin(t*.7)*2,.55*s,t,.82);
+        land(d,'grove',w*.8,156+Math.cos(t+.8)*1.4,.32*s,t,.61);
+        land(d,'light',w*(w<380?.83:.61),268+Math.sin(t*.84)*2,.86*s,t);
+        const sc=clamp(w/620,.48,1.26);
+        stamp(left,-26*sc,360-160*sc,sc);stamp(right,w-212*sc,360-160*sc,sc);
+        const hx=w-212*sc+(240-69)*sc,hy=360-160*sc+round(83+.28*69+6*Math.sin(69/30)-57*1.23)*sc;
+        ctx.globalAlpha=.74+.22*Math.cos(t*2);glint(hx,hy,3,p.sun);ctx.globalAlpha=1;
+        for(let i=0;i<6;i++){
+          const y=mod(t*7+i*6,38);ctx.globalAlpha=(1-y/38)*.58;
+          d.oval(14*sc-y*.56+Math.sin(i+t)*1.6,360-(122+y)*sc,2+y*.11,2+y*.09,p.cloud[4]);
+        }
+        ctx.globalAlpha=1;
+      }else{
+        const sets=[['grove',53,190,.55],['port',261,224,.76],['tiny',459,123,.6],['light',626,253,.91],['grove',830,160,.81],['tower',941,199,.65]];
+        for(let i=0;i<sets.length;i++){
+          const [key,x,y,z]=sets[i];
+          for(let xx=mod(x+route*162-dist*.34+120,1080)-120;xx<w+100;xx+=1080) land(d,key,xx,y+Math.sin(i+t*.84)*2,z,t,.68);
+        }
+        if(route>0){ctx.globalAlpha=[0,.09,.15,.19,.13][route];rect(0,0,w,360,p.sky[0]);ctx.globalAlpha=1;}
+        if(flight){
+          for(let k=0;k<9;k++){
+            const x=135+k*436-dist*.68;
+            land(d,k%2?'grove':'port',x,359+7*Math.sin(t*.69+k),1.25,t);
+          }
+          const end=flight.length-dist+flight.x-68;
+          if(end<w+1){for(let x=end;x<w;x+=650)stamp(pad,x,230);}
+        }
+      }
+    }
+    return {paint,w,route,menu};
+  }
+  globalThis.PostWorld={cache,palettes};
+})();
+  </script>
+  <script>
+/* src/flight.js */
+(function () {
+  'use strict';
+
+  const HEIGHT = 360;
+  const START_Y = 176;
+  const FLOOR = 290;
+  const CEILING = 58;
+  const RUNWAY_Y = 294;
+  const PHRASE = 312;
+  const APPROACH = 224;
+  const MAX_STEP = 1 / 120;
+  const EPSILON = 1e-9;
+
+  // Each pair ends a smooth arc at the given altitude. A cloud at a turn
+  // sits off the mail line; a ring leads through a cloud on the next arc.
+  const ROUTES = [
+    [
+      [202, 'letter'], [155, 'cloud'], [108, 'ring'], [184, 'letter'],
+      [238, 'cloud'], [177, 'ring'], [118, 'cloud'], [166, 'letter'],
+      [226, 'ring'], [234]
+    ],
+    [
+      [198, 'letter'], [135, 'ring'], [104, 'cloud'], [211, 'letter'],
+      [250, 'cloud'], [136, 'ring'], [108, 'cloud'], [190, 'letter'],
+      [248, 'ring'], [168, 'cloud'], [226]
+    ],
+    [
+      [200, 'letter'], [151, 'cloud'], [238, 'ring'], [154, 'cloud'],
+      [100, 'letter'], [198, 'ring'], [258, 'cloud'], [146, 'letter'],
+      [102, 'ring'], [218, 'cloud'], [152, 'ring'], [237]
+    ],
+    [
+      [195, 'letter'], [115, 'ring'], [228, 'letter'], [250, 'cloud'],
+      [121, 'ring'], [96, 'cloud'], [215, 'letter'], [135, 'cloud'],
+      [254, 'ring'], [131, 'cloud'], [226, 'ring'], [111, 'cloud'], [222]
+    ],
+    [
+      [201, 'letter'], [246, 'cloud'], [105, 'ring'], [249, 'cloud'],
+      [155, 'letter'], [94, 'ring'], [219, 'cloud'], [115, 'ring'],
+      [260, 'cloud'], [109, 'letter'], [232, 'ring'], [98, 'cloud'],
+      [176, 'ring'], [242]
+    ]
+  ];
+
+  const RUN = [56, 106, 156, 206, 256];
+  const REST = [62, 124, 188, 250];
+
+  function smooth(t) {
+    return t * t * (3 - 2 * t);
+  }
+
+  function makeItems(arcs, x) {
+    const items = [];
+    let from = START_Y;
+    let afterRing = false;
+    for (const [to, accent] of arcs) {
+      const beats = accent === 'cloud' && !afterRing ? REST : RUN;
+      for (const offset of beats) {
+        const type = afterRing && offset === PHRASE / 2 ? 'cloud' : 'letter';
+        const y = Math.round(from + (to - from) * smooth(offset / PHRASE));
+        items.push({ type, x: x + offset, y, used: false });
+      }
+      x += PHRASE;
+      if (accent) {
+        const y = accent === 'cloud' ? to + (to < HEIGHT / 2 ? 66 : -66) : to;
+        items.push({ type: accent, x, y, used: false });
+      }
+      afterRing = accent === 'ring';
+      from = to;
+    }
+    return items;
+  }
+
+  function viewportWidth(aspect, fallback) {
+    const width = HEIGHT * aspect;
+    return Number.isFinite(width) && width > 0 ? width : fallback;
+  }
+
+  function playerX(width) {
+    // Keep the tail on screen in portrait and reserve the rest for lookahead.
+    return Math.min(width / 2, 160, Math.max(36, Math.round(width * 0.22)));
+  }
+
+  function resize(state, aspect) {
+    const width = viewportWidth(aspect, state.width);
+    const x = playerX(width);
+    // Move the route origin with the plane, not the progress counter. Even
+    // an item partway through its contact window keeps exactly the same dx.
+    const delta = x - state.x;
+    if (delta) {
+      for (const item of state.items) item.x += delta;
+    }
+    state.x = x;
+    state.width = width;
+  }
+
+  function cruise(route) {
+    return 84 + 2 * route;
+  }
+
+  function create(route = 0, aspect = 16 / 9) {
+    if (!Number.isInteger(route) || route < 0 || route >= ROUTES.length) {
+      throw new RangeError('routeIndex must be an integer from 0 to 4');
+    }
+    const width = viewportWidth(aspect, 640);
+    const x = playerX(width);
+    const arcs = ROUTES[route];
+    const items = makeItems(arcs, x);
+    return {
+      route, width, height: HEIGHT, x, y: START_Y, vy: 0,
+      distance: 0, length: PHRASE * arcs.length + APPROACH,
+      speed: cruise(route), elapsed: 0,
+      letters: 0, total: items.filter(item => item.type === 'letter').length,
+      combo: 0, bestCombo: 0, boost: 0, hurt: 0, finished: false,
+      items, _next: 0, _landingY: null
+    };
+  }
+
+  function fly(state, dt, held) {
+    const left = state.length - state.distance;
+    if (left <= APPROACH) {
+      if (state._landingY === null) state._landingY = state.y;
+      const t = 1 - left / APPROACH;
+      const drop = RUNWAY_Y - state._landingY;
+      state.y = state._landingY + drop * smooth(t);
+      state.vy = drop * 6 * t * (1 - t) * state.speed / APPROACH;
+      return;
+    }
+
+    // Ease into full controls at launch. Integrate velocity with linear drag
+    // exactly so that a short tap is useful even at a low rendering rate.
+    const target = (held ? -156 : 134) * Math.min(1, 0.32 + 0.48 * state.elapsed);
+    const drag = 7.5;
+    const dv = (target - state.vy) * (1 - Math.exp(-drag * dt));
+    state.y += target * dt - dv / drag;
+    state.vy += dv;
+    if (state.y <= CEILING || state.y >= FLOOR) {
+      state.y = Math.max(CEILING, Math.min(FLOOR, state.y));
+      state.vy = 0;
+    }
+  }
+
+  // Ellipse radii in screen-world units. Clouds only catch the fuselage;
+  // envelopes and rings give credit for brushing them with a wing.
+  const RADII = { letter: [33, 31], cloud: [35, 21], ring: [21, 34] };
+  const MAGNET = [51, 59];
+
+  function contacts(state, events) {
+    // Adjacent contact windows overlap. Only retire a settled prefix; an
+    // untouched cloud must not mask a letter or ring just behind it.
+    let pendingLetter = false;
+    for (let i = state._next; i < state.items.length; i++) {
+      const item = state.items[i];
+      const dx = item.x - state.x - state.distance;
+      if (dx > MAGNET[0]) break;
+      const mail = item.type === 'letter';
+      const normal = RADII[item.type];
+      if (item.used || dx < -normal[0]) {
+        if (i === state._next) {
+          if (mail && !item.used) state.combo = 0;
+          state._next++;
+        }
+        continue;
+      }
+
+      // Keep mail in delivery order until a miss is certain. Clouds and
+      // rings still react immediately, independently of the current streak.
+      if (mail && pendingLetter) continue;
+      const [rx, ry] = mail && state.boost > 0 ? MAGNET : normal;
+      const dy = item.y - state.y;
+      if ((dx / rx) ** 2 + (dy / ry) ** 2 > 1) {
+        if (mail) pendingLetter = true;
+        continue;
+      }
+      item.used = true;
+      const x = item.x - state.distance;
+      if (mail) {
+        state.letters++;
+        state.combo++;
+        state.bestCombo = Math.max(state.bestCombo, state.combo);
+        events.push({ type: 'letter', x, y: item.y, combo: state.combo });
+      } else if (item.type === 'ring') {
+        state.boost = 1.75;
+        state.hurt = 0;
+        events.push({ type: 'boost', x, y: item.y });
+      } else if (!state.hurt && !state.boost) {
+        state.combo = 0;
+        state.hurt = 1.2;
+        events.push({ type: 'hit', x, y: item.y });
+      }
+    }
+  }
+
+  function step(state, dt, held) {
+    const events = [];
+    if (!Number.isFinite(dt) || dt <= 0 || state.finished) return events;
+    // Consume the whole frame, including stalls, without tunnelling or
+    // advancing the clock beyond touchdown.
+    while (dt > EPSILON && !state.finished) {
+      // End a substep at the exact expiry of a speed effect. Snap away
+      // floating-point dust so it cannot grant an extra tick of immunity.
+      const effect = state.boost || state.hurt || Infinity;
+      const h = Math.min(dt, MAX_STEP, effect, (state.length - state.distance) / state.speed);
+      dt -= h;
+      state.elapsed += h;
+      state.distance += h * state.speed;
+      state.boost = state.boost > h + EPSILON ? state.boost - h : 0;
+      state.hurt = state.hurt > h + EPSILON ? state.hurt - h : 0;
+      fly(state, h, held);
+      contacts(state, events);
+
+      const left = state.length - state.distance;
+      if (left <= EPSILON) {
+        state.distance = state.length;
+        state.y = RUNWAY_Y;
+        state.vy = state.speed = state.boost = state.hurt = 0;
+        state.finished = true;
+        events.push({ type: 'finish', x: state.x, y: state.y });
+      } else {
+        const factor = state.boost > 0 ? 1.45 : state.hurt > 0 ? 0.65 : 1;
+        const brake = Math.min(1, 0.25 + 0.75 * left / 40);
+        state.speed = cruise(state.route) * factor * brake;
+      }
+    }
+    return events;
+  }
+
+  const api = { create, step, resize };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else globalThis.PostFlight = api;
+})();
+  </script>
+  <script>
+/* src/audio.js */
+// Dusk Post — original score and miniature synth. No samples, assets or DOM hooks.
+(function (root) {
+  'use strict';
+  if (root.PostAudio) return; // A second script tag must not orphan a running player.
+
+  // D major. Lowercase starts at C#4, uppercase at C#5; '-' is a rest.
+  // A suffix counts sixteenths (default: two). Each row is one 4/4 bar.
+  const pitches = { c: 61, d: 62, e: 64, f: 66, g: 67, a: 69, b: 71,
+                    C: 73, D: 74, E: 76, F: 78 };
+  // Bass, answering bass, then four close-voiced keys, low to high.
+  const chords = {
+    D:  [38, 45, 54, 57, 61, 64],  D6: [38, 45, 54, 57, 59, 62],
+    DF: [42, 45, 54, 57, 62, 64],  AC: [37, 40, 52, 57, 61, 64],
+    G:  [43, 38, 55, 59, 62, 66],  G6: [43, 38, 55, 59, 62, 64],
+    Bm: [35, 42, 54, 57, 59, 62],  'F#m': [42, 37, 52, 57, 61, 66],
+    Em: [40, 47, 55, 59, 62, 64],  E7: [44, 40, 52, 56, 59, 62],
+    As: [45, 40, 55, 57, 62, 64],  A:  [45, 40, 52, 57, 61, 64],
+    Gm: [43, 38, 55, 58, 62, 64]
+  };
+
+  const pages = {
+    // On the mail shed roof: a little three-note pickup, then open sky.
+    roof: [
+      ['D6', '-4 f3 a1 b4 a -'],     ['G', 'd4 - f a3 g1 f4'],
+      ['Em', 'e3 g1 b4 - a g e'],    ['As', 'd6 e4 - e f']
+    ],
+    // The main call: F#–A–B, a dip, then the leap to E.
+    wing: [
+      ['D', '- f3 a1 b3 a1 E4 D'],   ['AC', 'C3 b1 a4 - e a3 f1'],
+      ['G6', 'g3 b1 D a4 f b g'],     ['As', 'e6 - d e a4']
+    ],
+    breeze: [
+      ['Bm', '- f3 a1 b3 D1 F4 E'],  ['F#m', 'C4 a e - f a C'],
+      ['Em', 'b3 a1 g e4 d g b'],    ['A', 'a6 - e a C E']
+    ],
+    // Lift above the cloud layer. The answering phrase starts on the beat.
+    sun: [
+      ['G', 'F5 E1 D4 b D E'],       ['DF', 'a3 f1 a D4 - E D'],
+      ['Em', 'b4 g3 a1 b4 E D'],     ['A', 'C6 a -4 a b']
+    ],
+    islands: [
+      ['G', 'D3 b1 g4 - f g a'],     ['F#m', 'C4 E3 C1 a4 f e'],
+      ['Em', 'g3 e1 d e4 g b D'],    ['As', 'E6 D4 -4 e']
+    ],
+    // Half-time, low register, with a borrowed minor iv at the horizon.
+    shade: [
+      ['Bm', 'f6 d -4 f a'],         ['DF', 'e4 d4 a6 -'],
+      ['G6', 'b4 - a g3 e1 d4'],     ['Gm', 'e6 d6 -4']
+    ],
+    climb: [
+      ['DF', '-4 f a d4 - e'],       ['E7', 'e3 b1 b4 - d e b'],
+      ['As', 'a3 g1 e g4 a b D'],    ['A', 'C4 E4 - e a C']
+    ],
+    return: [
+      ['D6', '- f3 a1 b3 a1 F4 D'],  ['AC', 'E3 C1 a4 - e a C'],
+      ['Bm', 'D3 F1 E D4 b a f'],    ['DF', 'a6 - f a D E']
+    ],
+    harbor: [
+      ['G', 'F4 D b4 - b a'],        ['Em', 'g3 b1 a g4 e d e'],
+      ['A', 'a3 C1 E C4 b a e'],     ['D6', 'd8 -4 e f']
+    ],
+    porch: [
+      ['D6', '-10 a f d'],           ['DF', 'e4 - f a4 -4'],
+      ['G6', 'b3 a1 g4 e4 d4'],      ['As', 'e6 -4 d e a']
+    ],
+    album: [
+      ['G', '- d g3 a1 b4 - f'],     ['DF', 'a6 f4 - e d'],
+      ['Em', 'e4 g b4 a g e'],       ['A', 'c4 e4 a4 -4']
+    ],
+    window: [
+      ['Bm', 'b4 - a f3 d1 f4'],     ['Em', 'g6 e4 - b a'],
+      ['As', 'e4 a D4 a e d'],       ['D6', 'd10 -6']
+    ]
+  };
+  const scores = {
+    title:   [86, 'roof', 'wing', 'islands', 'window'],
+    flight:  [106, 'wing', 'breeze', 'sun', 'islands', 'shade', 'climb', 'return', 'harbor'],
+    arrival: [80, 'porch', 'album', 'window'],
+    album:   [76, 'album', 'shade', 'roof', 'window']
+  };
+  const routes = [ // transposition, flight tempo offset, broken-chord order
+    [0, 0, [0, 2, 1, 3]], [-2, 4, [3, 1, 2, 0]], [3, 8, [1, 3, 2, 0]]
+  ];
+  let song = 'title', route = 0, unit = 15 / scores.title[0];
+
+  // Arrange just the current bar. The second pass changes the orchestration,
+  // rather than copying the entire tune or allocating a song-length buffer.
+  function arrange(bar) {
+    const book = scores[song], page = Math.floor(bar / 4);
+    const part = book[1 + page % (book.length - 1)];
+    const reprise = Math.floor(page / (book.length - 1)) % 2 === 1;
+    const [chord, line] = pages[part][bar % 4];
+    const [bass, fifth, ...keys] = chords[chord];
+    const sky = song === 'flight', quiet = song === 'album' || song === 'arrival';
+    const glide = part === 'shade' || (part === 'climb' && bar % 4 < 2);
+    const drive = sky && !glide;
+    const notes = Array.from({ length: 16 }, () => []);
+    const put = (step, color, key, length, level, offset = 0) => {
+      notes[step].push([color, key + routes[route][0], length * unit, level, offset]);
+    };
+
+    const airy = part === 'sun' || (reprise && part === 'wing');
+    const lead = quiet || glide ? 'bell' : airy ? 'flute' : 'reed';
+    let at = 0;
+    for (const token of line.split(' ')) {
+      const span = Number(token.slice(1)) || 2;
+      if (token[0] !== '-') {
+        const pitch = pitches[token[0]];
+        const level = (quiet ? .072 : .091) * (span === 1 ? .68 : at % 4 ? .9 : 1);
+        put(at, lead, pitch, span * .87, level);
+        // A single, soft chip echo, never a feedback loop.
+        if (span >= 3) put(at, 'echo', pitch, span * .66, level * .18, 3 * unit);
+      }
+      at += span;
+    }
+
+    const strum = (step, length, level) => {
+      keys.forEach((pitch, i) => put(step, 'keys', pitch, length, level, i * .011));
+    };
+    if (drive) {
+      put(0, 'bass', bass, 4.8, .115);
+      put(6, 'bass', fifth, 1.55, .074);
+      put(8, 'bass', bar % 2 ? bass : bass + 12, 3.7, .094);
+      if (bar % 4 !== 3) put(14, 'bass', fifth, 1.5, .063);
+      strum(2, 2.9, .029);
+      strum(bar % 2 ? 10 : 9, 2.4, .025);
+      if (part === 'sun' || part === 'return') strum(14, 1.4, .019);
+    } else {
+      put(0, 'bass', bass, 8.8, quiet ? .066 : .08);
+      if (bar % 4 !== 3) put(10, 'bass', fifth, 3.7, .049);
+      strum(0, 11, quiet ? .022 : .026);
+    }
+
+    const figure = routes[route][2];
+    const pattern = drive ? [0, 6, 12, 14] : [2, 6, 8, 12];
+    pattern.forEach((s, i) => {
+      if ((drive && !reprise && i === 0) || (bar % 4 === 3 && i > 1)) return;
+      const k = figure[reprise ? 3 - i : i];
+      put(s, 'pluck', keys[k] + (quiet || (reprise && i === 2) ? 12 : 0), 2.6, i === 2 ? .033 : .026);
+    });
+
+    if (drive || (song === 'title' && (part === 'wing' || part === 'islands'))) {
+      const weight = drive ? 1 : .53;
+      const drum = (step, kind, length, level) => notes[step].push([kind, 0, length, level * weight, 0]);
+      drum(0, 'kick', .17, .137);
+      drum(bar % 2 ? 10 : 8, 'kick', .15, .103);
+      for (const s of [4, 12]) {
+        drum(s, 'brush', .115, .049);
+        drum(s, 'rim', .076, .034);
+      }
+      for (const s of [2, 6, 10, 14]) drum(s, 'brush', .046, s === 6 ? .027 : .018);
+      if (bar % 4 === 3) drum(15, 'brush', .056, .022);
+    }
+    return notes;
+  }
+
+  // A short harmonic palette instead of raw square waves. Each row is
+  // [sine partials, attack, decay, sustain fraction, release, stereo pan].
+  const colors = {
+    reed:  [[1, .14, .25, .045, .082, 0, .027], .014, .12, .68, .115, -.055],
+    flute: [[1, .25, .085, .03],                .026, .14, .75, .14,   .05],
+    echo:  [[1, .08, .04],                      .038, .16, .38, .22,   .36],
+    bell:  [[1, .27, .04, .105, 0, .025],       .009, .43, .22, .34,  -.12],
+    pluck: [[1, .32, .17, .06, .024],           .007, .24, .11, .14,   .29],
+    keys:  [[1, .16, -.09, .04, .028],          .031, .35, .33, .21,  -.21],
+    bass:  [[1, .44, .21, .07],                 .012, .24, .55, .086,  0],
+    kick:  [[1, .19],                           .004, .18, .012, .03,  0],
+    rim:   [[1, .35, .14],                      .003, .08, .023, .025, -.11],
+    brush: [null,                               .003, .12, .022, .04,   .16],
+    wind:  [null,                               .073, .34, .23, .21,    .12]
+  };
+
+  // Deterministic band-limited paper/air noise, shared by all one-shots.
+  function noise(ac, low, high) {
+    const sr = ac.sampleRate;
+    const buffer = ac.createBuffer(1, sr, sr);
+    const data = buffer.getChannelData(0);
+    const slow = 1 - Math.exp(-2 * Math.PI * low / sr);
+    const fast = 1 - Math.exp(-2 * Math.PI * high / sr);
+    let seed = 21703, a = 0, b = 0;
+    for (let i = 0; i < data.length; i++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const white = seed / 2147483648 - 1;
+      a += (white - a) * fast;
+      b += (white - b) * slow;
+      data[i] = (a - b) * 1.65;
+    }
+    return buffer;
+  }
+
+  function makeBank(ac) {
+    const filter = ac.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = Math.min(4450, ac.sampleRate * .42);
+    filter.Q.value = -4;
+    filter.connect(ac.destination);
+    const bank = {};
+    for (const [name, [partials, , , , , pan]] of Object.entries(colors)) {
+      const out = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain();
+      if (out.pan) out.pan.value = pan;
+      out.connect(filter);
+      const wave = partials && ac.createPeriodicWave(new Float32Array(partials.length + 1),
+                                                   new Float32Array([0, ...partials]));
+      const buffer = partials ? null : name === 'wind' ? noise(ac, 130, 1200) : noise(ac, 980, 5100);
+      bank[name] = { out, wave, buffer };
+    }
+    return bank;
+  }
+
+  let ctx = null, bank;
+  const voices = new Set();
+  const frequency = midi => 440 * 2 ** ((midi - 69) / 12);
+
+  function voice(time, name, key, length, level, fx = false, bend) {
+    if (voices.size >= 64) return;
+    const { out, wave, buffer } = bank[name];
+    const [, attack, decay, sustain, release] = colors[name];
+    const source = buffer ? ctx.createBufferSource() : ctx.createOscillator();
+    const env = ctx.createGain();
+    if (buffer) {
+      source.buffer = buffer;
+    } else {
+      source.setPeriodicWave(wave);
+      const drum = name === 'kick' || name === 'rim';
+      const start = drum ? (name === 'kick' ? 139 : 245) : frequency(key);
+      const end = drum ? (name === 'kick' ? 53 : 166) : frequency(bend ?? key);
+      source.frequency.setValueAtTime(start, time);
+      if (start !== end) source.frequency.exponentialRampToValueAtTime(end, time + length * .78);
+      if (name === 'reed' || name === 'flute') {
+        // Small breath into the note, delayed six-cent vibrato on held notes.
+        source.detune.setValueAtTime(-11, time);
+        source.detune.linearRampToValueAtTime(0, time + .033);
+        let cents = 6;
+        for (let dt = .275; dt < length; dt += .104, cents *= -1) {
+          source.detune.linearRampToValueAtTime(cents, time + dt);
+        }
+      }
+    }
+    const gain = env.gain, off = time + length, endTime = off + release;
+    const peak = time + Math.min(attack, length * .45);
+    gain.setValueAtTime(0, time);
+    gain.linearRampToValueAtTime(level, peak);
+    gain.exponentialRampToValueAtTime(level * sustain, Math.min(off, peak + decay));
+    gain.setValueAtTime(level * sustain, off);
+    gain.exponentialRampToValueAtTime(.00004, endTime);
+    gain.linearRampToValueAtTime(0, endTime + .004);
+    source.connect(env);
+    env.connect(out);
+    const v = { source, env, fx, time };
+    voices.add(v);
+    source.onended = () => {
+      voices.delete(v);
+      source.disconnect();
+      env.disconnect();
+      source.onended = null;
+    };
+    source.start(time);
+    source.stop(endTime + .006);
+  }
+
+  function fade(includeFx) {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    for (const v of voices) {
+      if (v.fading || (v.fx && !includeFx)) continue;
+      v.fading = true;
+      const gain = v.env.gain;
+      if (gain.cancelAndHoldAtTime) gain.cancelAndHoldAtTime(t);
+      else {
+        const level = gain.value;
+        gain.cancelScheduledValues(t);
+        gain.setValueAtTime(level, t);
+      }
+      if (v.time >= t) gain.setValueAtTime(0, t);
+      gain.linearRampToValueAtTime(0, t + .028);
+      v.source.stop(t + .03);
+    }
+  }
+
+  // One audio-clock lookahead for all scenes. A hidden tab suspends the
+  // actual context: keep its queued audio, including partially played notes.
+  let enabled = true, hidden = false, paused = false;
+  let timer = null, cursor = 0, due = 0, remaining = 0, barNotes;
+  const stepTime = step => unit * (step % 4 < 2 ? 1.06 : .94);
+  const awake = () => enabled && !hidden;
+
+  function stopTimer() {
+    if (timer !== null) root.clearInterval(timer);
+    timer = null;
+  }
+
+  // In the pause menu the context stays live for UI sounds. Cancel the
+  // backing track and rewind only the ticks that have not sounded yet.
+  function stopClock() {
+    stopTimer();
+    if (!due) return;
+    const now = ctx.currentTime;
+    while (cursor && due - stepTime(cursor - 1) >= now) due -= stepTime(--cursor);
+    remaining = Math.max(0, due - now);
+    due = 0;
+    barNotes = null;
+  }
+
+  function pump() {
+    const now = ctx.currentTime;
+    if (due < now) due = now + .015; // Do not play a burst after a stalled frame.
+    while (due < now + .19) {
+      const tick = cursor % 16;
+      if (!barNotes || !tick) barNotes = arrange(Math.floor(cursor / 16));
+      for (const [color, key, length, level, offset] of barNotes[tick]) {
+        voice(due + offset, color, key, length, level);
+      }
+      due += stepTime(cursor++);
+    }
+  }
+
+  function startClock() {
+    if (!ctx || !awake() || paused || timer !== null || ctx.state !== 'running') return;
+    if (!due) due = ctx.currentTime + Math.max(.015, remaining);
+    timer = root.setInterval(pump, 48);
+    pump();
+  }
+
+  function scene(name, routeIndex = 0) {
+    if (name === 'pause') {
+      if (!paused) {
+        paused = true;
+        stopClock();
+        fade(false);
+      }
+      return;
+    }
+    if (!Object.prototype.hasOwnProperty.call(scores, name)) return;
+    const index = Number.isFinite(routeIndex) ? Math.max(0, Math.floor(routeIndex)) % routes.length : 0;
+    if (song !== name || route !== index) {
+      stopClock();
+      fade(false);
+      song = name;
+      route = index;
+      unit = 15 / (scores[song][0] + (song === 'flight' ? routes[route][1] : 0));
+      cursor = remaining = 0;
+      barNotes = null;
+    }
+    paused = false;
+    startClock();
+  }
+
+  const cooldown = { click: .035, start: .25, letter: .055, boost: .16, hit: .14, finish: .62, stamp: .09 };
+  const last = new Map();
+  function play(name, combo = 0) {
+    if (!ctx || !awake() || !Object.prototype.hasOwnProperty.call(cooldown, name)) return;
+    if (ctx.state !== 'running' && pending?.action !== 'resume') return;
+    const t = ctx.currentTime + .005;
+    if (t - (last.get(name) ?? -1) < cooldown[name]) return;
+    last.set(name, t);
+    const shift = routes[route][0];
+    const fx = (delay, color, key, duration, level, bend) => {
+      voice(t + delay, color, key + shift, duration, level, true, bend == null ? undefined : bend + shift);
+    };
+    switch (name) {
+      case 'click':
+        fx(0, 'pluck', 71, .061, .081, 69);
+        fx(0, 'brush', 0, .034, .028);
+        break;
+      case 'start':
+        [66, 69, 71, 76, 74].forEach((p, i) => {
+          fx([0, .085, .14, .265, .38][i], 'flute', p, i === 4 ? .24 : .094, .103);
+        });
+        fx(0, 'wind', 0, .29, .064);
+        break;
+      case 'letter': {
+        const steps = [62, 64, 66, 69, 71, 74, 76, 78, 81];
+        const i = Number.isFinite(combo) ? Math.max(0, Math.min(6, Math.floor(combo))) : 0;
+        fx(0, 'pluck', steps[i], .095, .108);
+        fx(.074, 'bell', steps[i + 2], .17, .087);
+        fx(0, 'brush', 0, .055, .026);
+        break;
+      }
+      case 'boost':
+        fx(0, 'wind', 0, .42, .117);
+        fx(0, 'bass', 45, .32, .075, 57);
+        fx(.07, 'flute', 57, .34, .067, 69);
+        fx(.28, 'bell', 74, .15, .059);
+        break;
+      case 'hit':
+        fx(0, 'kick', 0, .19, .156);
+        fx(0, 'brush', 0, .105, .081);
+        fx(.014, 'reed', 62, .235, .092, 47);
+        break;
+      case 'finish':
+        [57, 62, 66, 69, 71, 76, 74].forEach((p, i) => fx(i * .103, 'bell', p, i === 6 ? .58 : .21, .092));
+        [50, 57, 66, 71].forEach(p => fx(.618, 'keys', p, .61, .042));
+        break;
+      case 'stamp':
+        fx(0, 'brush', 0, .083, .093);
+        fx(.016, 'bass', 50, .095, .156, 36);
+        fx(.084, 'rim', 0, .056, .048);
+        fx(.113, 'pluck', 69, .102, .064);
+        break;
+    }
+  }
+
+  // A queued suspend may not have changed ctx.state yet when visibility
+  // flips back. Pair each request with its own completion, not a second timer.
+  let pending = null;
+  function syncPower() {
+    if (!ctx || ctx.state === 'closed') return;
+    const on = awake(), action = on ? 'resume' : 'suspend';
+    if (!enabled) {
+      stopClock();
+      fade(true);
+      last.clear();
+    } else if (hidden) stopTimer();
+    if (pending && pending.action === action) return pending.done;
+    if (!pending && ctx.state === (on ? 'running' : 'suspended')) {
+      if (on) startClock();
+      return;
+    }
+    const request = { action };
+    pending = request;
+    const failed = () => {
+      if (pending !== request) return;
+      pending = null;
+      if (!on) { stopClock(); fade(true); }
+    };
+    try {
+      request.done = Promise.resolve(ctx[action]()).then(() => {
+        if (pending !== request) return;
+        pending = null;
+        if (on) startClock();
+      }, failed);
+      return request.done;
+    } catch { failed(); }
+  }
+
+  function unlock() {
+    if (!ctx || ctx.state === 'closed') {
+      let ac;
+      try {
+        const Audio = root.AudioContext || root.webkitAudioContext;
+        if (!Audio) return;
+        ac = new Audio();
+        bank = makeBank(ac);
+        ctx = ac;
+        ctx.onstatechange = () => {
+          if (ac !== ctx) return;
+          if (ac.state === 'running') startClock();
+          else if (ac.state === 'closed') {
+            stopClock();
+            pending = null;
+            last.clear();
+            voices.clear();
+            ac.onstatechange = null;
+            ctx = bank = null;
+          } else stopTimer();
+        };
+      } catch {
+        try { if (ac) Promise.resolve(ac.close()).catch(() => {}); } catch { /* no audio device */ }
+        return;
+      }
+    }
+    return syncPower();
+  }
+
+  function setEnabled(value) {
+    enabled = !!value;
+    return syncPower();
+  }
+  function setHidden(value) {
+    hidden = !!value;
+    return syncPower();
+  }
+
+  root.PostAudio = { unlock, setEnabled, scene, play, setHidden };
+})(globalThis);
+  </script>
+  <script>
+/* src/game.js */
+(() => {
+  'use strict';
+  const {draw,round,sheet,clamp,mod,seeded}=Pixel;
+  const {plane,letter,cloud,ring}=PostSprites;
+  const audio=PostAudio;
+  const $=id=>document.getElementById(id);
+  const game=$('game'), canvas=$('sky'), panel=$('dialog');
+  const destinations=[
+    ['蜜橘湾','海风吹开了信封，整座小镇都闻到了橘子香。'],
+    ['青柠群岛','鲸鱼刚从窗下游过。我数了数，它背着七座岛。'],
+    ['蔷薇岬','今天的晚霞像一枚邮票。我把它贴在了海平线上。'],
+    ['星灯海','每当你的红飞机经过，海上的灯就多亮一盏。'],
+    ['晨羽港','最后一封信写给你：辛苦啦，小邮差，回家吃早饭吧！']
+  ];
+  const key='dusk-post:v1';
+  function load(){
+    let raw={};
+    try{raw=JSON.parse(localStorage.getItem(key))||{};}catch{/* An offline or private window can still play. */}
+    return {sound:raw.sound!==false,records:destinations.map((_,i)=>{
+      const entry=raw.records?.[i];
+      return entry && Number.isInteger(entry.letters) && entry.letters>=0 && Number.isInteger(entry.combo)? {letters:entry.letters,combo:entry.combo}:null;
+    })};
+  }
+  const save=load();
+  function persist(){try{localStorage.setItem(key,JSON.stringify(save));}catch{/* In-memory save for this session. */}}
+  const collected=()=>save.records.filter(Boolean).length;
+  function suggested(){const i=save.records.indexOf(null);return i===-1?0:i;}
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  let scene='title', flight=null, renderer, ctx, aspect=1, menuTime=0, animationTime=0;
+  let selected=0, previousButton=null, down=false, pointer=null, noteUntil=0, completed=0;
+  const sparks=[], random=seeded(51), cards=new Map(),heldKeys=new Set();
+  const controls=['Space','ArrowUp','KeyW'];
+  const replace=PostType.replace;
+  document.querySelectorAll('[data-icon]').forEach(node=>replace(node,PostType.icon(node.dataset.icon)));
+  replace($('logo'),PostType.title());replace($('wordmark'),PostType.subtitle());replace($('start-type'),PostType.buttonText());
+  replace($('example-letter'),letter);replace($('example-ring'),ring);replace($('example-cloud'),cloud);
+  function soundState(){
+    audio.setEnabled(save.sound);
+    replace($('sound').firstElementChild,PostType.icon('sound',!save.sound));
+    const msg=save.sound?'关闭声音':'开启声音';
+    $('sound').setAttribute('aria-label',msg);$('sound').title=msg+'（M）';
+  }
+  function size(){
+    const w=Math.max(1,game.clientWidth),h=Math.max(1,game.clientHeight);
+    aspect=w/h;
+    // Keep gameplay in the same 360-high space at every device pixel ratio.
+    const width=clamp(round(360*aspect),90,1920);
+    if(flight)PostFlight.resize(flight,width/360);
+    const route=flight?.route||0;
+    if(renderer&&renderer.w===width&&renderer.menu===!flight&&renderer.route===route)return;
+    canvas.width=width;canvas.height=360;ctx=draw(canvas);
+    renderer=PostWorld.cache(width,route,!flight);
+  }
+  function clearInput(){down=false;heldKeys.clear();pointer=null;}
+  function focus(node){node?.focus({preventScroll:true});}
+  function change(next){
+    clearInput();scene=next;
+    game.dataset.scene=next;
+    const modal=['album','arrival','pause','help'].includes(next);
+    $('intro').hidden=!!flight||modal;
+    $('topbar').hidden=modal;
+    $('album').hidden=$('help').hidden=!!flight;
+    $('pause').hidden=!flight;
+    $('flight-info').hidden=!flight||modal;
+    $('album-count').textContent=`${collected()}/5`;
+    $('shade').hidden=!modal;
+    $('instructions').hidden=next!=='help';$('paused').hidden=next!=='pause';
+    $('collection').hidden=next!=='arrival'&&next!=='album';
+    $('heading').textContent={help:'怎么玩',album:'我的明信片',pause:'飞行暂停',arrival:collected()===5?'五站集齐！':'平安送达！'}[next]||'';
+    if(modal){
+      panel.scrollTop=$('shade').scrollTop=0;
+      focus(panel);
+    }else if(document.activeElement instanceof HTMLElement){document.activeElement.blur();}
+    audio.scene(next==='help'?'album':next,flight?.route||0);
+    size();
+  }
+  function title(returnFocus=false){
+    flight=null;sparks.length=0;change('title');
+    if(returnFocus)focus(previousButton||$('start'));
+  }
+  function speak(text){$('status').textContent=text;}
+  function note(text,duration){
+    $('fly-note').textContent=text;noteUntil=animationTime+duration;
+    $('fly-note').hidden=false;speak(text);
+  }
+  function start(route=suggested()){
+    audio.unlock();sparks.length=0;flight=PostFlight.create(route,aspect);
+    completed=0;
+    $('route-label').textContent=`${route+1} / 5　${destinations[route][0]}`;
+    $('total').textContent='/'+flight.total;
+    $('pause-route').textContent=destinations[route][0]+' · 按住上升，松开下降';
+    change('flight');audio.play('start');note('按住上升　·　松开下降',3.5);hud();
+  }
+  function pause(){if(scene==='flight'&&!flight.finished){change('pause');speak('飞行已暂停');}}
+  function resume(){change('flight');note('按住上升　·　松开下降',1.6);}
+  function dismiss(){if(scene==='pause')resume();else title(scene!=='arrival');}
+  function showAlbum(route,arrived=false){
+    selected=route;
+    $('tabs').hidden=$('visit').hidden=arrived;
+    $('arrival-actions').hidden=!arrived;
+    $('next').textContent=route===4?'查看明信片':'下一站';
+    const found=save.records[route];
+    const total=PostFlight.create(route).total;
+    for(const [i,n] of [...$('tabs').children].entries()){
+      n.classList.toggle('done',!!save.records[i]);n.setAttribute('aria-pressed',i===route?'true':'false');
+    }
+    if(!cards.has(route)){
+      const v=sheet(440,360), postcard=sheet(440,173),d=draw(v);
+      PostWorld.cache(440,route,false).paint(d,4.2);
+      d.stamp(PostIslands.island(1052,115,route%2?'port':'light'),277,140,.85);
+      d.stamp(plane(.38),59,109,.85);
+      draw(postcard).stamp(v,0,-86);cards.set(route,postcard);
+    }
+    replace($('view'),cards.get(route));$('postmark').hidden=!found;
+    $('postmark').textContent=found?.letters===total?'全收集':'已送达';
+    $('place').textContent=destinations[route][0];
+    $('letter').textContent=found?destinations[route][1]:'飞到这座小岛，收下寄给你的明信片。';
+    $('stats').textContent=arrived?`收信 ${flight.letters} / ${total}　·　最高连收 ${flight.bestCombo}`:
+      found?`最多收信 ${found.letters} / ${total}　·　最高连收 ${found.combo}`:`已收到 ${collected()} / 5 张明信片`;
+    $('visit').textContent=(found?'再飞一次':'飞往')+' · '+destinations[route][0];
+  }
+  function album(){
+    selected=flight?.route??Math.max(0,save.records.findIndex(Boolean));flight=null;
+    showAlbum(selected);change('album');
+  }
+  function arrive(){
+    const {route,letters,bestCombo}=flight,prev=save.records[route];
+    save.records[route]={letters:Math.max(letters,prev?.letters||0),combo:Math.max(bestCombo,prev?.combo||0)};
+    persist();showAlbum(route,true);change('arrival');audio.play('stamp');
+    speak(`${destinations[route][0]}已到达，收信 ${letters} 封。`);
+  }
+  function toggleSound(){save.sound=!save.sound;soundState();if(save.sound){audio.unlock();audio.play('click');}persist();}
+  function button(id,fn){
+    $(id).addEventListener('click',()=>{
+      if(scene==='title'&&id!=='sound')previousButton=$(id);
+      if(id!=='sound'){audio.unlock();audio.play('click');}fn();
+      if(id==='sound'&&scene==='flight')$(id).blur();
+    });
+  }
+  button('sound',toggleSound);button('start',()=>start());button('try',()=>start());button('pause',pause);
+  button('help',()=>change('help'));button('dismiss',dismiss);button('album',album);
+  button('resume',resume);button('home',()=>title());button('restart',()=>start(flight.route));
+  button('visit',()=>start(selected));button('retry',()=>start(flight.route));
+  button('next',()=>{if(flight.route===4)album();else start(flight.route+1);});
+  destinations.forEach(([name],i)=>{
+    const n=document.createElement('button');n.textContent=`0${i+1}`;n.className='chunk';n.setAttribute('aria-label',name);
+    n.onclick=()=>{audio.play('click');showAlbum(i);};$('tabs').append(n);
+  });
+  $('shade').addEventListener('click',e=>{if(e.target===$('shade')&&scene!=='arrival')dismiss();});
+  function onKey(e){
+    if(e.altKey||e.metaKey||e.ctrlKey)return;
+    if(e.code==='KeyM'&&!e.repeat){toggleSound();return;}
+    if(scene==='flight'&&!flight.finished){
+      if(['KeyP','Escape'].includes(e.code)&&!e.repeat){e.preventDefault();pause();return;}
+      if(controls.includes(e.code)&&!(e.target instanceof HTMLButtonElement&&e.code==='Space')){
+        e.preventDefault();heldKeys.add(e.code);return;
+      }
+    }else if(scene==='title'){
+      if(!(e.target instanceof HTMLButtonElement)&&['Space','Enter','ArrowUp'].includes(e.code)&&!e.repeat){
+        e.preventDefault();start();if(e.code!=='Enter')heldKeys.add(e.code);
+      }
+    }else if(!$('shade').hidden){
+      if(e.code==='Escape'&&!e.repeat){e.preventDefault();dismiss();return;}
+      if(e.code==='Tab'){
+        const btns=Array.from(panel.querySelectorAll('button, a[href]')).filter(b=>b.offsetHeight&&!b.disabled);
+        if(!btns.length)return;
+        const first=btns[0],last=btns.at(-1);
+        if(e.shiftKey&&(e.target===first||e.target===panel)){e.preventDefault();focus(last);}
+        else if(!e.shiftKey&&e.target===last){e.preventDefault();focus(first);}
+      }
+      if(!e.repeat&&!(e.target instanceof HTMLAnchorElement)&&(e.code==='KeyP'&&scene==='pause'||!(e.target instanceof HTMLButtonElement)&&['Enter','Space'].includes(e.code))){
+        e.preventDefault();$({pause:'resume',arrival:'next',album:'visit',help:'try'}[scene]).click();
+      }
+    }
+  }
+  window.addEventListener('keydown',onKey);
+  window.addEventListener('keyup',e=>heldKeys.delete(e.code));
+  game.addEventListener('pointerdown',e=>{
+    if(scene!=='flight'||e.target.closest('button')||e.button!==0||pointer!==null)return;
+    e.preventDefault();audio.unlock();down=true;pointer=e.pointerId;
+    try{game.setPointerCapture(pointer);}catch{/* pointerup is also bound to window */}
+  });
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(ev,e=>{
+    if(e.pointerId===pointer){down=false;pointer=null;}
+  });
+  game.addEventListener('contextmenu',e=>e.preventDefault());
+  window.addEventListener('blur',()=>{clearInput();pause();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();audio.setHidden(document.hidden);last=0;});
+  window.addEventListener('resize',size);
+
+  function hero(t){
+    const w=renderer.w, narrow=aspect<=1;
+    const s=narrow?Math.min(w/194,.895):clamp(w/393,1.02,1.94);
+    const x=w*(narrow?.5:aspect<1.3?.728:.7),y=(narrow?170:138)+Math.sin(t*1.64)*4;
+    const {ctx:c,rect,oval,line,glint,stamp}=ctx;
+    // A dotted pen stroke loops behind the plane like a postal cancellation.
+    const nodes=narrow?[[0,11],[-37,23],[-68,22],[-90,0],[-68,-18],[-50,-1],[-85,31],[-146,12]]:
+      [[0,11],[-25,24],[-45,32],[-54,18],[-47,9],[-36,15],[-38,28],[-65,56]];
+    const base=x-47*s,yy=y+9*s;
+    c.globalAlpha=.9;
+    for(let i=0;i<nodes.length-1;i++){
+      const a=nodes[Math.max(i-1,0)],b=nodes[i],e=nodes[i+1],f=nodes[Math.min(i+2,nodes.length-1)];
+      const steps=round(Math.hypot(e[0]-b[0],e[1]-b[1])*1.6);
+      for(let j=0;j<steps;j++){
+        const v=j/steps;
+        const at=q=>.5*(2*b[q]+(e[q]-a[q])*v+(2*a[q]-5*b[q]+4*e[q]-f[q])*v*v+(-a[q]+3*b[q]-3*e[q]+f[q])*v*v*v);
+        const phase=(i+v)*3.5-t*.6;
+        if(mod(phase,1)<.55)rect(base+at(0)*s,yy+at(1)*s,Math.max(1,s),Math.max(1,s),'#fff6d2');
+      }
+    }
+    c.globalAlpha=1;
+    for(let i=0;i<5;i++){
+      const q=mod(t*1.36+i*.3,1.5);c.globalAlpha=.89-q*.52;
+      oval(x-(46+q*25)*s,y+(13+q*10)*s,(2+q*2)*s,(1.2+q*1.5)*s,'#fff4dc');
+    }
+    c.globalAlpha=1;
+    for(const [a,b,r] of [[-39,-26,3],[-60,-13,2],[39,-27,2],[55,-17,3],[58,8,1],[-32,40,2]]){
+      glint(x+a*s,y+b*s,r+round(Math.sin(t*2.4+a)*.6),'#fff9ce');
+    }
+    c.save();c.translate(round(x),round(y));c.rotate(-.073+Math.sin(t*1.37)*.028);stamp(plane(t),-60*s,-42*s,s);c.restore();
+    // A few petals drifting across the lower corners.
+    for(let i=0;i<17;i++){
+      const u=mod(t*(9+i%5)+i*63,w+20)-10,v=289+22*Math.sin(t+i*14)+i%5*12;
+      line(u,v,u+2,v-1,i%3===0?'#fd8755':'#ffda74');
+    }
+  }
+  function burst(e){
+    if(reduced.matches)return;
+    const tones=e.type==='hit'?['#73557f','#ffbe65','#fff5cd']:e.type==='boost'?['#76ffe4','#dcfff3','#f4ff8b']:['#fffbe3','#ffb526','#ffea80'];
+    const size=e.type==='letter'?10:e.type==='finish'?70:21;
+    for(let i=0;i<size;i++){
+      const a=random(0,Math.PI*2),v=random(28,e.type==='finish'?190:88);
+      sparks.push({x:e.x,y:e.y,vx:v*Math.cos(a),vy:v*Math.sin(a)-(e.type==='finish'?72:0),life:random(.23,.6),tone:tones[i%3]});
+    }
+  }
+  function hud(){
+    const f=flight;
+    $('count').textContent=f.letters;
+    $('track').firstElementChild.style.transform=`scaleX(${f.distance/f.length})`;
+    $('track').setAttribute('aria-valuenow',round(100*f.distance/f.length));
+    $('combo').hidden=f.combo<2;$('combo').textContent=`连收 ×${f.combo}`;
+    $('fly-note').hidden=animationTime>=noteUntil;
+  }
+  function renderFlight(t,dt){
+    const {ctx:c,stamp,glint,oval,rect}=ctx,f=flight;
+    const x=f.x,y=f.y;
+    for(const item of f.items){
+      const ix=item.x-f.distance,iy=item.y;
+      if(item.used||ix<-35||ix>renderer.w+35)continue;
+      if(item.type==='letter'){
+        const v=iy+Math.sin(item.x*.1+t*4)*1.6;
+        c.globalAlpha=.26;oval(ix,v,14,13,'#fff5b2');c.globalAlpha=1;
+        stamp(letter,ix-11,v-11);
+        if(Math.cos(t*3+ix)>.31)glint(ix+9,v-8,2,'#fffde9');
+      }else if(item.type==='ring'){
+        stamp(ring,ix-16,iy-25);
+        for(let i=0;i<5;i++){const u=mod(t*36-i*7,28);rect(ix-u,iy+Math.sin(i*42)*12,3,1,'#a1ffef');}
+      }else stamp(cloud,ix-28,iy-18+Math.sin(t*2)*1.25);
+    }
+    if(!f.finished){
+      for(let i=0;i<8;i++){
+        let n=mod(i*4+t*32,34);c.globalAlpha=.8-n/45;
+        oval(x-23-n,y+6+Math.sin(i*5+t)*2-f.vy*n*.002,2+n/7,1+n/8,f.boost?'#78ffdf':'#fff6df');
+      }
+      c.globalAlpha=1;
+    }
+    if(f.boost>0){
+      c.globalAlpha=.36;oval(x,y,38,28,'#aaffed');c.globalAlpha=1;
+      for(let i=0;i<15;i++)rect(mod(i*71-t*289,renderer.w),mod(i*59,360),15,1,'#c3fff4');
+    }
+    c.save();c.translate(round(x),round(y));c.rotate(f.vy*.00138);
+    if(f.hurt>0&&!reduced.matches&&Math.sin(t*26)>.2)c.globalAlpha=.58;
+    stamp(plane(t),-34,-25,.56);c.restore();
+    for(let i=sparks.length-1;i>=0;i--){
+      const s=sparks[i];s.x+=(s.vx-f.speed*.43)*dt;s.y+=s.vy*dt;s.vy+=94*dt;s.life-=dt;
+      if(s.life<=0){sparks.splice(i,1);continue;}
+      c.globalAlpha=Math.min(1,s.life*6);glint(s.x,s.y,round(s.life*3),s.tone);
+    }
+    c.globalAlpha=1;
+  }
+  function advance(dt){
+    for(const event of PostFlight.step(flight,dt,down||heldKeys.size>0)){
+      burst(event);audio.play(event.type,event.combo);
+      if(event.type==='hit')note('遇到乌云，稍微慢一点',1.3);
+      if(event.type==='boost')note('顺风冲刺！',1.35);
+      if(event.type==='finish')note('平安落地！',.8);
+    }
+    if(flight.finished){completed+=dt;if(completed>.82)arrive();}
+    hud();
+  }
+  let last=0;
+  function tick(now){
+    const dt=last?clamp((now-last)/1000,0,.085):0;last=now;
+    if(!document.hidden){
+      if(scene==='flight'){animationTime+=dt;advance(dt);}
+      if(!flight&&!reduced.matches)menuTime+=dt;
+      const t=flight?animationTime:menuTime;
+      renderer.paint(ctx,t,flight);
+      if(flight)renderFlight(t,scene==='flight'?dt:0);else hero(t);
+    }
+    requestAnimationFrame(tick);
+  }
+  soundState();title();requestAnimationFrame(tick);
+})();
+  </script>
+</body>
+</html>
