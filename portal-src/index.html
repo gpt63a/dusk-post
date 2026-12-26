@@ -4,13 +4,107 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080d17">
-<meta name="description" content="两款原创网页游戏：驾驶小兔邮机穿越云海，或驾驶白隼战机迎击深海舰队。">
+<meta name="description" content="微光游戏社的三款原创网页游戏：驾驶《晚风邮差》的小兔邮机穿越云海，在《逆潮》迎击深海舰队，或潜入《防波堤》体验第一人称搜打撤。">
 <title>微光游戏社 · PLAYROOM</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <link rel="alternate icon" href="./favicon.svg">
 <style>
-:root{color-scheme:dark;--bg:#080d17;--ink:#edf2fa;--muted:#a5b1c4;--line:#ffffff20;--gold:#ffd58c;--cyan:#a8e5e5}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 18% 0%,#26334b 0,transparent 37rem),radial-gradient(ellipse at 91% 30%,#26354a 0,transparent 34rem),var(--bg);color:var(--ink);font-family:Inter,"Microsoft YaHei","PingFang SC",system-ui,sans-serif;min-height:100svh}a{color:inherit}.wrap{width:min(1120px,calc(100% - 48px));margin:auto}header{height:80px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-size:13px;letter-spacing:.14em;color:var(--muted)}.brand{color:var(--ink);font-weight:750;letter-spacing:.08em}.brand i{display:inline-block;width:8px;height:8px;background:var(--gold);border-radius:50%;margin-right:11px;box-shadow:0 0 17px #ffd58c}.hero{padding:92px 0 56px;max-width:730px}.eyebrow{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--cyan)}h1{font-size:clamp(43px,8vw,86px);line-height:1.08;letter-spacing:-.065em;margin:22px 0 18px;font-weight:650}.hero p{font-size:clamp(16px,2vw,19px);line-height:1.9;color:var(--muted);max-width:610px;margin:0}.cards{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:22px 0 96px}.card{position:relative;border:1px solid var(--line);background:#131b29aa;border-radius:5px;overflow:hidden;transition:transform .25s,border-color .25s}.card:hover{transform:translateY(-4px);border-color:#ffffff50}.art{height:clamp(205px,28vw,335px);position:relative;overflow:hidden}.art img{width:100%;height:100%;object-fit:cover;display:block}.art:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#101722)}.card-body{padding:4px 28px 28px}.number{font:11px ui-monospace,monospace;letter-spacing:.16em;color:var(--gold)}h2{font-size:29px;letter-spacing:-.04em;margin:13px 0 7px}.english{font-size:11px;letter-spacing:.2em;color:#9da9ba}.card p{min-height:51px;color:var(--muted);line-height:1.7;font-size:14px;margin:17px 0 23px}.launch{display:inline-flex;align-items:center;gap:12px;padding:13px 17px;border:1px solid #ffffff32;text-decoration:none;font-size:13px;font-weight:650;transition:background .2s}.launch:hover{background:#ffffff12}.launch b{font-size:18px;font-weight:400;color:var(--gold)}.meta{display:flex;gap:15px;margin-top:19px;font-size:11px;color:#8895a9;letter-spacing:.04em}.meta span+span:before{content:"·";margin-right:15px;color:#516074}footer{border-top:1px solid var(--line);padding:25px 0 34px;color:#8490a1;font-size:11px;letter-spacing:.08em;display:flex;justify-content:space-between;gap:15px}.repo{text-decoration:none}.repo:hover{color:var(--ink)}@media(max-width:700px){.wrap{width:calc(100% - 36px)}header{height:65px}.hero{padding:67px 0 34px}.cards{grid-template-columns:1fr;gap:17px;padding-bottom:55px}.art{height:60vw;max-height:350px;min-height:225px}.card-body{padding:5px 21px 23px}.card p{min-height:0;margin:14px 0 18px}footer{font-size:10px}.meta{margin-top:15px}}
+:root{color-scheme:dark;--bg:#080d17;--ink:#edf2fa;--muted:#a5b1c4;--line:#ffffff20;--gold:#ffd58c;--cyan:#a8e5e5}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 18% 0%,#26334b 0,transparent 37rem),radial-gradient(ellipse at 91% 30%,#26354a 0,transparent 34rem),var(--bg);color:var(--ink);font-family:Inter,"Microsoft YaHei","PingFang SC",system-ui,sans-serif;min-height:100svh}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.wrap{width:min(1160px,calc(100% - 48px));margin:auto}
+header{height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-size:13px;letter-spacing:.14em;color:var(--muted)}
+.brand{color:var(--ink);font-weight:750;letter-spacing:.08em}
+.brand i{display:inline-block;width:8px;height:8px;background:var(--gold);border-radius:50%;margin-right:11px;box-shadow:0 0 17px #ffd58c}
+.hero{padding:clamp(38px,6vh,64px) 0 clamp(32px,5vh,52px)}
+.eyebrow{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--cyan)}
+h1{font-size:clamp(42px,6.2vw,74px);line-height:1.1;letter-spacing:-.065em;margin:16px 0 14px;font-weight:650}
+.hero p{font-size:clamp(15px,1.5vw,18px);line-height:1.8;color:var(--muted);margin:0}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,1.8vw,24px);padding-bottom:64px}
+.card{display:flex;flex-direction:column;position:relative;border:1px solid var(--line);background:#101722;border-radius:5px;overflow:hidden;transition:transform .25s,border-color .25s}
+.card:hover,.card:focus-within{transform:translateY(-4px);border-color:#ffffff50}
+.art{aspect-ratio:5/3;position:relative;overflow:hidden}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.art:after{content:"";position:absolute;inset:61% 0 0;background:linear-gradient(transparent,#10172266 53%,#101722)}
+.card-body{display:flex;flex:1;flex-direction:column;align-items:flex-start;min-width:0;padding:6px clamp(18px,1.85vw,26px) 25px}
+.number{font:11px ui-monospace,monospace;letter-spacing:.16em;color:var(--gold)}
+h2{font-size:29px;letter-spacing:-.04em;margin:12px 0 5px;line-height:1.25}
+.english{font-size:11px;letter-spacing:.2em;color:#9da9ba}
+.card p{color:var(--muted);line-height:1.75;font-size:14px;margin:15px 0 21px}
+.launch{display:inline-flex;align-items:center;gap:12px;margin-top:auto;padding:11px 16px;border:1px solid #ffffff32;font-size:13px;font-weight:650;transition:background .2s}
+.launch:after{content:"";position:absolute;inset:0}
+.card:hover .launch,.launch:focus-visible{background:#ffffff12}
+.launch b{font-size:18px;font-weight:400;color:var(--gold)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:17px;font-size:11px;color:#99a7bc;letter-spacing:.04em}
+.meta span+span:before{content:"·";margin-right:10px;color:#637590}
+footer{border-top:1px solid var(--line);padding:25px 0 34px;color:#94a1b6;font-size:11px;letter-spacing:.08em;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.repo:hover{color:var(--ink)}
+@media(min-width:960px) and (max-height:810px){header{height:60px}.hero{padding:30px 0}h1{font-size:58px;margin:12px 0}.cards{padding-bottom:38px}}
+@media(min-width:681px) and (max-width:959px){
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card:last-child{grid-column:1/-1;flex-direction:row}
+  .card:last-child .art{width:50%;aspect-ratio:auto}
+  .card:last-child img{position:absolute;object-position:60% center}
+  .card:last-child .art:after{inset:0 0 0 75%;background:linear-gradient(90deg,transparent,#101722)}
+  .card:last-child .card-body{padding-top:25px}
+}
+@media(max-width:680px){
+  .wrap{width:calc(100% - 36px)}header{height:62px;font-size:12px;letter-spacing:.08em}
+  .hero{padding:40px 0 30px}h1{font-size:clamp(41px,10vw,56px);margin:15px 0}h1 span{display:block}
+  .cards{grid-template-columns:minmax(0,1fr);gap:21px;padding-bottom:40px}
+  .card-body{padding:5px 20px 23px}.card p{margin:13px 0 18px}.meta{margin-top:15px}footer{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.card,.launch{transition:none}.card:hover,.card:focus-within{transform:none}}
 </style>
 </head>
-<body><div class="wrap"><header><a class="brand" href="./" style="text-decoration:none"><i></i>微光游戏社</a><span>独立制作 · 网页即玩</span></header><main><section class="hero"><div class="eyebrow">Small worlds, made with care</div><h1>两段旅程，<br>现在启程。</h1><p>一个人的小小游戏房间。没有安装，也不用等待——选一段喜欢的旅程，在浏览器里出发。</p></section><section class="cards" aria-label="游戏"><article class="card"><div class="art"><img src="./dusk-post/art/cover.png" alt="晚霞中的红色邮机与海岛"></div><div class="card-body"><div class="number">01 / LETTERS IN THE WIND</div><h2>晚风邮差</h2><div class="english">DUSK POST</div><p>握住方向，穿过傍晚的云海。帮小兔收起散落的信，把五张明信片带回家。</p><a class="launch" href="./dusk-post/"><span>开始飞行</span><b>↗</b></a><div class="meta"><span>轻松飞行</span><span>五条航线</span><span>键盘与触屏</span></div></div></article><article class="card"><div class="art"><img src="./riftwake/assets/tempest.webp" alt="逆潮风暴海域与空中战机"></div><div class="card-body"><div class="number">02 / THROUGH THE TEMPEST</div><h2>逆潮</h2><div class="english">RIFTWAKE</div><p>驾驶白隼穿越风暴海岸，躲开弹幕、击破敌军，直面深海王冠旗舰。</p><a class="launch" href="./riftwake/"><span>进入战区</span><b>↗</b></a><div class="meta"><span>3D 空战</span><span>五章战役</span><span>多种出击模式</span></div></div></article></section></main><footer><span>微光游戏社 · 两款原创作品</span><a class="repo" href="https://github.com/gpt63a">源代码在 GitHub <span aria-hidden="true">↗</span></a></footer></div></body>
+<body>
+<div class="wrap">
+  <header><a class="brand" href="./"><i></i>微光游戏社</a><span>独立制作 · 网页即玩</span></header>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">Small worlds, made with care</div>
+      <h1>三段旅程，<span>现在启程。</span></h1>
+      <p>驾驶邮机追赶晚霞，迎着风暴升空，或在雾港寻找撤离的路。</p>
+    </section>
+    <section class="cards" aria-label="游戏">
+      <article class="card">
+        <div class="art"><img src="./dusk-post/art/cover.png" alt="晚霞中的红色邮机与海岛"></div>
+        <div class="card-body">
+          <div class="number">01 / LETTERS IN THE WIND</div>
+          <h2>晚风邮差</h2>
+          <div class="english">DUSK POST</div>
+          <p>握住方向，穿过傍晚的云海。帮小兔收起散落的信，把五张明信片带回家。</p>
+          <a class="launch" href="./dusk-post/" aria-label="开始飞行 · 晚风邮差">开始飞行<b aria-hidden="true">↗</b></a>
+          <div class="meta"><span>轻松飞行</span><span>五条航线</span><span>键盘与触屏</span></div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="art"><img src="./riftwake/assets/tempest.webp" alt="逆潮风暴海域的云层与落日"></div>
+        <div class="card-body">
+          <div class="number">02 / THROUGH THE TEMPEST</div>
+          <h2>逆潮</h2>
+          <div class="english">RIFTWAKE</div>
+          <p>驾驶白隼穿越风暴海岸，躲开弹幕、击破敌军，直面深海王冠旗舰。</p>
+          <a class="launch" href="./riftwake/" aria-label="进入战区 · 逆潮">进入战区<b aria-hidden="true">↗</b></a>
+          <div class="meta"><span>3D 空战</span><span>五章战役</span><span>多种出击模式</span></div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="art"><img src="./extraction/art/cover.svg" alt="雾港吊机与橙色灯火前，持枪的战术队员正沿码头警戒"></div>
+        <div class="card-body">
+          <div class="number">03 / OUT OF THE FOG</div>
+          <h2>防波堤</h2>
+          <div class="english">BREAKWATER</div>
+          <p>出发前改枪配装，潜入雾港搜寻物资。只有顺利撤离，战利品才归你。</p>
+          <a class="launch" href="./extraction/" aria-label="整装出击 · 防波堤">整装出击<b aria-hidden="true">↗</b></a>
+          <div class="meta"><span>第一人称搜打撤</span><span>5 张地图</span><span>仓库与市场</span></div>
+        </div>
+      </article>
+    </section>
+  </main>
+  <footer><span>微光游戏社 · 三款原创作品</span><a class="repo" href="https://github.com/gpt63a">源代码在 GitHub <span aria-hidden="true">↗</span></a></footer>
+</div>
+</body>
 </html>
